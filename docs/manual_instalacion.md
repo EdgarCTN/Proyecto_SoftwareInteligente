@@ -1,6 +1,6 @@
 # Manual de instalación — EcoCiudad IA
 
-> **Estado de verificación (honesto):** estos pasos se probaron en el PC del equipo con Windows y Python 3.13.6 (Git Bash), pero **sobre una carpeta de trabajo ya existente**. La instalación en una carpeta y un entorno virtual **nuevos** sigue pendiente (checklist en `docs/checklist_instalacion.md`). Otros sistemas operativos y otras versiones de Python **no se probaron**.
+> **Estado de verificación (honesto):** estos pasos se probaron en el PC del equipo con Windows y Python 3.13.6 (Git Bash), pero **sobre una carpeta de trabajo ya existente**. La instalación en una carpeta y un entorno virtual **nuevos** sigue pendiente de verificar. Otros sistemas operativos y otras versiones de Python **no se probaron**.
 
 ## 1. Requisitos
 
@@ -42,7 +42,7 @@ El prompt debe mostrar `(venv)`.
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
-Puede tardar varios minutos (incluye TensorFlow). `requirements.txt` también trae `notebook` y `datasets`, que solo se usan para los notebooks y para `src/preparar_textos.py`; la app no los necesita.
+Puede tardar varios minutos (incluye TensorFlow). `requirements.txt` solo trae lo que la app necesita para ejecutarse. Para correr las pruebas, los notebooks y los scripts de `src/`, instala además `pip install -r requirements-dev.txt`.
 
 **Opcional, resumen abstractivo** (si no lo instalas, la pestaña Resumen funciona con el método extractivo):
 ```bash

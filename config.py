@@ -1,7 +1,7 @@
 """Configuración central de EcoCiudad IA: rutas, semilla y registro de módulos."""
 from pathlib import Path
 
-NOMBRE_PROYECTO = "EcoCiudad IA"
+NOMBRE_PROYECTO = "EcoResiduos IA"
 RANDOM_STATE = 42
 
 # Rutas relativas a la raíz del proyecto (nunca absolutas)

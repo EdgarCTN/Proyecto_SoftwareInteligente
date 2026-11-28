@@ -1,0 +1,9 @@
+# Pruebas, notebooks y preparación de datos. Incluye las dependencias de la aplicación.
+-r requirements.txt
+pytest==8.3.4
+matplotlib==3.11.2
+seaborn==0.13.2
+xgboost==3.4.1
+datasets==5.2.0
+notebook==7.6.5
+# Opcional, para medir memoria en src/medir_abstractivo.py: psutil

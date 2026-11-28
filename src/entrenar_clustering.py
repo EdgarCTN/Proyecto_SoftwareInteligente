@@ -3,7 +3,7 @@ Uso, desde la raíz:  python src/entrenar_clustering.py"""
 import matplotlib
 matplotlib.use("Agg")  # sin ventanas: las figuras se guardan en docs/figuras/
 
-import json, sys, warnings, datetime
+import json, sys, datetime
 from pathlib import Path
 import numpy as np, pandas as pd, joblib, sklearn
 import matplotlib.pyplot as plt

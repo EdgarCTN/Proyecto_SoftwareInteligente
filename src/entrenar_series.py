@@ -12,7 +12,7 @@ from statsmodels.tsa.statespace.sarimax import SARIMAX
 from statsmodels.tsa.exponential_smoothing.ets import ETSModel
 from statsmodels.tsa.stattools import adfuller
 from statsmodels.tsa.seasonal import seasonal_decompose
-from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+from statsmodels.graphics.tsaplots import plot_acf
 from sklearn.preprocessing import MinMaxScaler
 import tensorflow as tf
 from tensorflow import keras
@@ -239,7 +239,7 @@ for sid, r in R.items():
     print(f"  {sid}: validación {t.loc['sarimax', 'RMSE_val']:.0f} (con COVID) vs {t.loc['sarimax_sin_covid', 'RMSE_val']:.0f} (sin) | prueba {t.loc['sarimax', 'test_RMSE']:.0f} vs {t.loc['sarimax_sin_covid', 'test_RMSE']:.0f}")
 pd.concat([r["res"] for r in R.values()]).to_csv(config.DATA_PROCESSED / "m2_resultados.csv", index=False)
 
-# 6. Ajuste final del ganador con TODOS los datos y pronóstico de H meses (guarda modelo, tabla de pronóstico y figura)
+# 6. Ajuste final del ganador con todos los datos y pronóstico de H meses (guarda modelo, tabla de pronóstico y figura)
 def ajuste_final(sid, r):
     y, X, g = r["y"], r["X"], r["ganador"]
     Xf = exog_futuro(X, H); idx = Xf.index

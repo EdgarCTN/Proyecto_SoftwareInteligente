@@ -96,7 +96,7 @@ def test_resumen_acepta_texto_normal():
 
 
 def test_imagen_que_no_es_imagen_lanza_error_controlable():
-    with pytest.raises(Exception):  # la interfaz lo captura (imagenes._clasificar) y muestra un mensaje
+    with pytest.raises(OSError):  # Pillow lanza UnidentifiedImageError; la interfaz lo captura (imagenes._clasificar) y muestra un mensaje
         imagenes.abrir_imagen(b"esto no es una imagen")
 
 

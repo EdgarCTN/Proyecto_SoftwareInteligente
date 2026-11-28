@@ -1,4 +1,4 @@
-"""Descarga, verificación (V1-V4 de C3) y limpieza de DS1 (What a Waste) y DS2 (DSNY).
+"""Descarga, verificación (V1 a V4) y limpieza de DS1 (What a Waste) y DS2 (DSNY).
 Uso, desde la raíz:  python src/preparar_datos.py <descargar|verificar|preparar|todo> [--forzar]
 Fuentes: Banco Mundial (What a Waste, CC-BY-4.0) y NYC Open Data / DSNY (Monthly Tonnage)."""
 import argparse
@@ -26,10 +26,10 @@ VERIF_TXT = config.DATA_PROCESSED / "verificacion_ds1_ds2.txt"
 LOG_TXT = config.DATA_PROCESSED / "log_preparacion.txt"
 
 UNIDAD_DS2 = "ton_mes"  # cambiar a "ton_dia" solo si la verificación (V3) lo indica
-# Subcadenas (en minúsculas, sin símbolos) con que se detectan las columnas de DS2 [VERIFICAR con V3]
+# Subcadenas (en minúsculas, sin símbolos) con que se detectan las columnas de DS2 (se confirman con la verificación V3)
 SUBCADENAS_MATERIAL = {"refuse": ["refuse"], "paper": ["paper"], "mgp": ["mgp"], "organics": ["organic"]}
 EXCLUIR_EN_MATERIAL = ["diversion", "rate", "percent", "capture"]
-# Eventos documentados en C3/M2 (el fin de COVID es PROVISIONAL: se define con el EDA)
+# Eventos que entran como indicadoras (el fin de COVID es provisional: se define con el EDA)
 COVID_INICIO, COVID_FIN = "2020-03-01", "2021-12-01"
 ORG_SUSPENDE, ORG_REANUDA = "2020-05-01", "2021-10-01"
 TEXTO_DS1 = ["iso3c", "pais", "region_id", "income_id"]
@@ -63,7 +63,7 @@ def descargar_uno(urls, destino, forzar):
     errores = []
     for url in urls:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (EcoCiudad-IA, uso academico)"})
+            req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (EcoResiduos-IA, uso academico)"})
             with urllib.request.urlopen(req, timeout=120) as r:
                 datos = r.read()
             if len(datos) < 1000 or datos.lstrip()[:1] == b"<":

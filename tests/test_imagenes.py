@@ -44,7 +44,7 @@ def test_abrir_imagen_transparencia_y_formato():
     Image.new("RGBA", (40, 30), (255, 0, 0, 0)).save(buf, "PNG")        # totalmente transparente
     img = im.abrir_imagen(buf.getvalue())
     assert img.mode == "RGB" and img.size == (40, 30) and img.getpixel((0, 0)) == (255, 255, 255)
-    with pytest.raises(Exception):
+    with pytest.raises(OSError):  # Pillow lanza UnidentifiedImageError, subclase de OSError
         im.abrir_imagen(b"esto no es una imagen")
 
 
@@ -56,6 +56,7 @@ def test_caja_escapa_html():
 def test_modelo_carga_y_predice():
     pytest.importorskip("tensorflow")
     import keras
+
     from app.utils.modelos import leer_meta, ruta_modelo
     meta = leer_meta(im.ARCHIVO_META)
     clases = im.leer_clases(meta)

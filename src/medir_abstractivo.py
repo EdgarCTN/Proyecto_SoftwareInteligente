@@ -1,4 +1,4 @@
-"""Mide el resumen abstractivo en TU equipo: tiempo de carga, tiempo de generación y memoria (sin Administrador de tareas).
+"""Mide el resumen abstractivo en tu equipo: tiempo de carga, tiempo de generación y memoria (sin Administrador de tareas).
 Uso, desde la raíz del proyecto:  python src/medir_abstractivo.py
 Para medir la memoria instala antes (herramienta de medición, no de la app):  pip install psutil
 No entrena nada. Si el modelo no está en la caché de Hugging Face, lo descarga (≈ 2.33 GB). Guarda data/processed/m5_medicion_cpu.json.
@@ -46,7 +46,7 @@ def main():
         pass
     import torch
     from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
-    try:  # menos ruido en la consola: solo errores de transformers (los avisos ya se conocen, REGISTRO 5)
+    try:  # menos ruido en la consola: solo errores de transformers (los avisos ya son conocidos)
         from transformers import logging as hf_logging
         hf_logging.set_verbosity_error()
     except Exception:  # noqa: BLE001

@@ -1,4 +1,4 @@
-"""Mide el arranque de la app en este equipo (Fase 8 B).  Uso (desde la raíz):  python src/medir_arranque.py [--repeticiones 3] [--puerto 8599]
+"""Mide el arranque de la app en este equipo.  Uso (desde la raíz):  python src/medir_arranque.py [--repeticiones 3] [--puerto 8599]
 1) Proceso nuevo: tiempo de importar Streamlit, primera ejecución de la página completa y segunda (AppTest, sin navegador).
 2) Servidor: tiempo hasta que `streamlit run app/main.py` responde en /_stcore/health (no incluye abrir el navegador).
 Guarda data/processed/m8_arranque.json. Los tiempos dependen del equipo, de la caché del disco y de lo que haya abierto."""

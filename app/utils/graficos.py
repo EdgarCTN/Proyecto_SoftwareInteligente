@@ -1,6 +1,6 @@
 """Gráficos reutilizables (plotly) y visualización de métricas desde *_meta.json."""
-import plotly.graph_objects as go
 import plotly.express as px
+import plotly.graph_objects as go
 
 
 def mostrar_metricas(meta):

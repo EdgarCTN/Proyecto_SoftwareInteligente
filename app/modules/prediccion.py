@@ -2,8 +2,8 @@
 La app no entrena: carga models/prediccion_mejor.pkl y lee las métricas de models/prediccion_meta.json."""
 import numpy as np
 import pandas as pd
-import plotly.graph_objects as go
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 import config

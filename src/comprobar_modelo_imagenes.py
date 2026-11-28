@@ -1,8 +1,7 @@
-"""Comprueba que el modelo de imágenes carga y predice en ESTE entorno (versión de Python, TensorFlow y Keras).
+"""Comprueba que el modelo de imágenes carga y predice en este entorno (versión de Python, TensorFlow y Keras).
 Uso (desde la raíz):  python src/comprobar_modelo_imagenes.py [--imagen ruta/foto.jpg]
-Las probabilidades con la imagen de prueba (gris uniforme) NO son un resultado: solo comprueban que el modelo funciona."""
+Las probabilidades con la imagen de prueba (gris uniforme) no son un resultado: solo comprueban que el modelo funciona."""
 import argparse
-import os
 import platform
 import sys
 from pathlib import Path

@@ -82,7 +82,7 @@ def cruzar(df3, df4, L):
              f"por MD5: {cruce[cruce['tipo']=='md5']['ruta_ds4'].nunique()}, por hash perceptual: {cruce[cruce['tipo']=='dhash']['ruta_ds4'].nunique()}")
     c3, c4 = set(df3["clase"].str.lower()), set(df4["clase"].str.lower())
     L.append(f"clases con el mismo nombre en DS3 y DS4: {sorted(c3 & c4) or 'ninguna'}")
-    L.append(f"clases de TrashNet que no están por nombre en DS3: {sorted(set(CLASES_TRASHNET) - c3)} (el mapeo se decide en la Fase 5)")
+    L.append(f"clases de TrashNet que no están por nombre en DS3: {sorted(set(CLASES_TRASHNET) - c3)}")
     return cruce
 
 

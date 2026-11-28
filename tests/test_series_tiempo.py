@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 import pytest
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -67,4 +66,4 @@ def test_artefactos_reales_coinciden_con_su_csv():
             assert np.array_equal(np.isnan(a), np.isnan(b)), (sid, col)
             assert np.nanmax(np.abs(a - b), initial=0) < 1.0, (sid, col)   # tolerancia de 1 tonelada por mes
         assert ms["ganador"] == art["tipo"]
-        assert set(tabla for tabla in ms["tabla_modelos"]) >= {"ingenuo_estacional", ms["ganador"]}
+        assert set(ms["tabla_modelos"]) >= {"ingenuo_estacional", ms["ganador"]}

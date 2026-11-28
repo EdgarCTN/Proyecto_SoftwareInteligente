@@ -1,5 +1,5 @@
 """Módulo 2 · Series temporales: pronóstico mensual de toneladas de residuos de Nueva York (DSNY, DS2).
-La app NO entrena: usa models/serie_<id>.joblib (si no se puede cargar, data/processed/m2_pronostico_<id>.csv) y models/serie_meta.json."""
+La app no entrena: usa models/serie_<id>.joblib (si no se puede cargar, data/processed/m2_pronostico_<id>.csv) y models/serie_meta.json."""
 import json
 import traceback
 
@@ -22,7 +22,7 @@ DESCRIPCION_SIMPLE = {"ingenuo": "repite el último valor diario conocido (solo 
                       "ingenuo_estacional": "repite lo ocurrido en los mismos meses del año anterior"}
 
 
-# ---------- Funciones puras (sin interfaz; las usan las pruebas) ----------
+# Funciones puras (sin interfaz; las usan las pruebas)
 def nombre_modelo(m):
     return NOMBRES.get(m, m)
 
@@ -38,7 +38,7 @@ def fechas_futuras(ultima_fecha, h):
 
 
 def pronosticar(art, h=None):
-    """Pronóstico de h meses (por defecto el máximo del artefacto) en TONELADAS POR MES, desde el diccionario de `serie_<id>.joblib`.
+    """Pronóstico de h meses (por defecto el máximo del artefacto) en toneladas por mes, desde el diccionario de `serie_<id>.joblib`.
     Devuelve un DataFrame con índice de fechas y columnas pronostico, inferior, superior (NaN si el modelo no da intervalo)."""
     h = int(h or art["horizonte_max"])
     idx = fechas_futuras(art["ultima_fecha"], h)
@@ -106,7 +106,7 @@ def texto_comparacion(tabla, ganador):
 
 def tabla_modelos_df(meta_serie):
     t = pd.DataFrame(meta_serie["tabla_modelos"]).T
-    t.insert(0, "Modelo", [nombre_modelo(m) + (" ★" if m == meta_serie["ganador"] else "") for m in t.index])
+    t.insert(0, "Modelo", [nombre_modelo(m) + (" (elegido)" if m == meta_serie["ganador"] else "") for m in t.index])
     t = t.rename(columns={"RMSE_val": "RMSE validación", "RMSE_val_sd": "± RMSE validación", "MAE_val": "MAE validación", "MAPE_val": "MAPE validación (%)",
                           "test_RMSE": "RMSE prueba", "test_MAE": "MAE prueba", "test_MAPE": "MAPE prueba (%)"})
     return t.reset_index(drop=True).round(2)
@@ -118,7 +118,7 @@ def serie_historica(clave_serie, columna, inicio):
     return s.loc[inicio + "-01":]
 
 
-# ---------- Interfaz ----------
+# Interfaz
 @st.cache_data(show_spinner=False)
 def _pronostico(sid, archivo_modelo, meta_serie_json, firma):
     """Calcula el pronóstico máximo con el modelo guardado; si no se puede, usa el CSV del entrenamiento. `firma` invalida la caché si cambia el archivo."""
@@ -155,7 +155,7 @@ def _pronosticar_ui(meta):
     k[3].metric("MAPE en prueba", f"{mt['MAPE']:.1f} %")
     if origen == "csv":
         st.warning(f"No pude usar el modelo guardado y muestro la tabla de pronóstico del entrenamiento ({aviso}). "
-                   "Revisa que la versión de statsmodels sea la de `serie_meta.json` → `librerias`.")
+                   "Revisa que la versión de statsmodels sea la del campo `librerias` de `serie_meta.json`.")
     if not ms.get("intervalo", False):
         st.info(f"El modelo elegido es «{nombre_modelo(g)}», un modelo simple: {DESCRIPCION_SIMPLE.get(g, 'no calcula intervalo')}. "
                 "No calcula intervalo, y ningún modelo más complejo lo superó en la validación de esta serie.")
@@ -181,7 +181,7 @@ def _modelos_ui(meta):
     sid = st.selectbox("Serie", list(series), format_func=lambda i: f"{i} · {series[i]['nombre']}", key="serie_modelos")
     ms = series[sid]
     st.write(f"**Periodo:** {ms['inicio']} a {ms['fin']} ({ms['n_meses']} meses). **Elegido:** {nombre_modelo(ms['ganador'])} "
-             f"(mejor RMSE medio de validación; empate ≤ 2 % → el más simple). Métricas en toneladas por mes.")
+             f"(mejor RMSE medio de validación; en caso de empate, 2 % o menos, el más simple). Métricas en toneladas por mes.")
     st.dataframe(tabla_modelos_df(ms), hide_index=True)
     t = ms["tabla_modelos"]
     if "sarimax_sin_covid" in t and "sarimax" in t:
@@ -203,7 +203,7 @@ def _modelos_ui(meta):
 
 
 def render():
-    st.header("🕒 Series temporales: pronóstico de residuos de Nueva York")
+    st.header("Series temporales: pronóstico de residuos de Nueva York")
     st.write("Elige una serie y cuántos meses quieres pronosticar. Es una ayuda orientativa basada en datos históricos de una sola ciudad (DSNY), no una predicción garantizada.")
     try:
         meta = leer_meta(ARCHIVO_META)

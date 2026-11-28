@@ -1,5 +1,5 @@
 """Módulo 1 · Predicción de la generación de residuos per cápita (kg/hab/día) a partir de variables socioeconómicas.
-La app NO entrena: carga models/prediccion_mejor.pkl y lee las métricas de models/prediccion_meta.json."""
+La app no entrena: carga models/prediccion_mejor.pkl y lee las métricas de models/prediccion_meta.json."""
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -17,7 +17,7 @@ ORDEN_INGRESO = ["HIC", "UMC", "LMC", "LIC"]
 NOMBRE_INGRESO = {"HIC": "ingreso alto", "UMC": "ingreso medio-alto", "LMC": "ingreso medio-bajo", "LIC": "ingreso bajo"}
 
 
-# ---------- Funciones puras (sin Streamlit; las usan las pruebas de la Fase 8) ----------
+# Funciones puras (sin Streamlit; las usan las pruebas)
 def fmt(x, decimales=0):
     """Número con espacio como separador de miles."""
     return f"{x:,.{decimales}f}".replace(",", " ")
@@ -82,7 +82,7 @@ def curva_pib(modelo, meta, poblacion, region, puntos=60):
     return pd.DataFrame({"gdp": grilla, "estimacion": pred})
 
 
-# ---------- Interfaz ----------
+# Interfaz
 def _simulador(meta, modelo):
     rg, cat = meta["rangos_variables"], meta["categorias"]
     rmse, n_prueba = meta["metricas"]["RMSE"], meta["n_prueba"]
@@ -210,7 +210,7 @@ def _modelo(meta):
 
 
 def render():
-    st.header("📈 Predicción de generación de residuos per cápita")
+    st.header("Predicción de generación de residuos per cápita")
     st.write("Estima cuántos kg de residuos genera por día un habitante de un país a partir de su PIB, su población y su región.")
     try:
         meta = leer_meta(ARCHIVO_META)

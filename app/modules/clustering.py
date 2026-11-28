@@ -1,5 +1,5 @@
 """Módulo 4 · Clustering: agrupa países por su perfil de residuos (generación y composición).
-La app NO entrena: usa models/clustering_mejor.pkl, models/clustering_meta.json y data/processed/clustering_paises.csv."""
+La app no entrena: usa models/clustering_mejor.pkl, models/clustering_meta.json y data/processed/clustering_paises.csv."""
 import json
 import traceback
 
@@ -22,7 +22,7 @@ ETIQUETAS = {"gpc_kg_hab_dia": "Generación (kg/hab/día)", "comp_food_organic_w
              "comp_glass_pct": "Vidrio (%)", "comp_metal_pct": "Metal (%)", "comp_other_pct": "Otros (%)"}
 
 
-# ---------- Funciones puras (sin Streamlit; las usan las pruebas de la Fase 8) ----------
+# Funciones puras (sin Streamlit; las usan las pruebas)
 def etiqueta(variable):
     return ETIQUETAS.get(variable, variable)
 
@@ -109,7 +109,7 @@ def validar_perfil(valores, comp_vars):
     return suma, ([("error", f"Los porcentajes de composición suman {suma:.1f} %: no pueden pasar de 100 %.")] if suma > 100.5 else [])
 
 
-# ---------- Interfaz ----------
+# Interfaz
 @st.cache_data
 def _leer_paises():
     df = pd.read_csv(config.DATA_PROCESSED / ARCHIVO_PAISES)
@@ -245,7 +245,7 @@ def _modelo(meta):
     if sr:
         ruido = ruido_configuracion(sr["algoritmo"], sr["parametros"])
         extra = (f" Tenía {ruido:.1f} % de ruido, así que su Silhouette cubre solo el {100 - ruido:.1f} % de los países." if ruido is not None else "")
-        st.caption(f"Mejor Silhouette sin restricciones: {sr['algoritmo']} {sr['parametros']} → {sr['n_clusters']} grupos, "
+        st.caption(f"Mejor Silhouette sin restricciones: {sr['algoritmo']} {sr['parametros']}, {sr['n_clusters']} grupos, "
                    f"{sr['silhouette']:.3f}; el Silhouette solo se calcula sobre puntos que no son ruido.{extra}")
     est = meta.get("estabilidad")
     if est:
@@ -268,7 +268,7 @@ def _modelo(meta):
 
 
 def render():
-    st.header("🧩 Clustering de países por perfil de residuos")
+    st.header("Clustering de países por perfil de residuos")
     st.write("Agrupa países según cuánto residuo generan por habitante y de qué se compone. Es un análisis exploratorio: "
              "describe parecidos, no causas.")
     try:

@@ -16,10 +16,6 @@ def ruta_modelo(nombre):
     return config.MODELS_DIR / nombre
 
 
-def meta_existe(nombre_meta):
-    return ruta_modelo(nombre_meta).exists()
-
-
 def leer_meta(nombre_meta):
     """Lee models/<nombre_meta> y devuelve un dict. Única fuente de métricas."""
     ruta = ruta_modelo(nombre_meta)
@@ -32,7 +28,7 @@ def leer_meta(nombre_meta):
 
 @_cache_resource
 def cargar_joblib(nombre):
-    """Carga un modelo de scikit-learn/XGBoost guardado con joblib."""
+    """Carga un modelo guardado con joblib."""
     import joblib
     ruta = ruta_modelo(nombre)
     if not ruta.exists():
@@ -42,14 +38,9 @@ def cargar_joblib(nombre):
 
 @_cache_resource
 def cargar_keras(nombre):
-    """Carga un modelo .keras (requiere tensorflow, que se agrega en la Fase 5)."""
+    """Carga un modelo .keras (requiere tensorflow)."""
     from tensorflow import keras
     ruta = ruta_modelo(nombre)
     if not ruta.exists():
         raise FileNotFoundError(f"No existe models/{nombre}. Entrena y guarda el modelo primero.")
     return keras.models.load_model(ruta)
-
-
-def estado_modulo(modulo):
-    """True si el módulo (dict de config.MODULOS) ya tiene su _meta.json."""
-    return meta_existe(modulo["meta"])

@@ -14,7 +14,7 @@ from app.utils import texto as tx
 from app.utils.modelos import leer_meta
 
 ARCHIVO_META = "resumen_meta.json"
-# Modelo y revisión verificados en la ejecución del notebook 05 (REGISTRO 5); el meta puede sustituirlos
+# Modelo y revisión verificados en el notebook 05; el meta puede sustituirlos
 MODELO_ID = "csebuetnlp/mT5_multilingual_XLSum"
 REVISION = "2437a524effdbadc327ced84595508f1e32025b3"
 # Parámetros de generación: los mismos que se usaron en la evaluación
@@ -28,7 +28,7 @@ LIMITE_ORACIONES_TEXTRANK = 300     # por encima, se reduce por bloques antes de
 PALABRAS_BLOQUE_EXTRACTIVO = 450
 PALABRAS_BLOQUE_ABSTRACTIVO = 300   # ≈ cabe en 512 tokens (supuesto; la app avisa si algún bloque se recorta)
 MAX_BLOQUES_ABSTRACTIVO = 10
-# Medido en un PC de 4 núcleos sin GPU (REGISTRO 5): ≈ 15 s por bloque de ≈ 260 palabras; ≈ 77 s para 5 bloques (6 llamadas, incluida la final)
+# Medido en un PC de 4 núcleos sin GPU (data/processed/m5_medicion_cpu.json): ≈ 15 s por bloque de ≈ 260 palabras; ≈ 77 s para 5 bloques (6 llamadas, incluida la final)
 SEG_POR_LLAMADA_CPU = 15
 
 TEXTO_EJEMPLO = (
@@ -47,7 +47,7 @@ TEXTO_EJEMPLO = (
 )
 
 
-# ---------- Funciones puras ----------
+# Funciones puras
 def leer_texto_subido(datos):
     """Decodifica los bytes de un .txt: UTF-8 (con o sin BOM) y, si falla, Windows-1252."""
     for codificacion in ("utf-8-sig", "cp1252"):
@@ -90,7 +90,7 @@ def bloques_para_abstractivo(texto):
 
 def estimar_segundos_cpu(n_bloques):
     """Estimación gruesa del tiempo del abstractivo sin GPU: una llamada por bloque más una final si hay más de un bloque.
-    Extrapolada de UNA medición (SEG_POR_LLAMADA_CPU); otro equipo puede ser más lento o más rápido."""
+    Extrapolada de una sola medición (SEG_POR_LLAMADA_CPU); otro equipo puede ser más lento o más rápido."""
     return (n_bloques + (1 if n_bloques > 1 else 0)) * SEG_POR_LLAMADA_CPU
 
 
@@ -135,7 +135,7 @@ def tabla_evaluacion(meta):
 
 
 def figura_comparacion(tabla):
-    """Barras AGRUPADAS de ROUGE-L por método y fuente (apiladas sumarían dos F1 y engañarían)."""
+    """Barras agrupadas de ROUGE-L por método y fuente (apiladas sumarían dos F1 y engañarían)."""
     from app.utils.graficos import grafico_barras
     fig = grafico_barras(tabla[tabla["principal"]], "metodo", "rougeL", "ROUGE-L (F1 medio) de los métodos principales", color="fuente")
     fig.update_layout(barmode="group", xaxis_title="Método", yaxis_title="ROUGE-L (F1 medio)", legend_title_text="Fuente")
@@ -154,7 +154,7 @@ def frases_bootstrap(meta):
     return frases
 
 
-# ---------- Interfaz ----------
+# Interfaz
 @st.cache_resource(show_spinner="Cargando el modelo (la primera vez se descargan unos 2.3 GB)…")
 def _cargar_abstractivo(modelo_id, revision):
     import torch
@@ -231,7 +231,7 @@ def _resumir(meta):
             st.error(f"No se pudo cargar el modelo abstractivo: {e}. Prueba con el método extractivo.")
             return
         t_carga = time.perf_counter() - t0
-        inicio = time.perf_counter()   # el tiempo de resumen NO incluye la descarga ni la carga del modelo
+        inicio = time.perf_counter()   # el tiempo de resumen no incluye la descarga ni la carga del modelo
         previstos, _ = bloques_para_abstractivo(texto)
         estimado = estimar_segundos_cpu(len(previstos))
         if dispositivo == "cpu" and estimado > 30:
@@ -284,19 +284,19 @@ def _evaluacion(meta):
     st.plotly_chart(figura_comparacion(tabla))
     st.subheader("¿Qué tan seguras son las diferencias?")
     for frase in frases_bootstrap(meta):
-        st.write("• " + frase)
+        st.markdown("- " + frase)
     st.caption("Intervalos por bootstrap pareado sobre los mismos artículos. Una diferencia cuyo intervalo incluye 0 no permite decir que un método sea mejor.")
     with st.expander("Límites de esta evaluación"):
         st.write(meta.get("notas", ""))
-        st.write("• Las referencias son resúmenes de una sola frase, por eso los ROUGE son bajos para todos los métodos; compáralos entre sí, no con otros trabajos.")
-        st.write("• Las longitudes difieren mucho entre métodos y ROUGE (F1) depende de la longitud.")
-        st.write("• Se evaluó con noticias (BBC y El País), no con normas ni documentos técnicos de residuos.")
-        st.write("• El modelo abstractivo se entrenó con XL-Sum: la fuente XL-Sum le favorece y MLSUM es la comparación más justa.")
-        st.write("• En una revisión manual de 6 ejemplos, el abstractivo contradijo el texto en 2, afirmó cosas que el texto impreso no respalda en otros 2 y copió la primera oración en 2 (ver REGISTRO 5 del proyecto).")
+        st.markdown("- Las referencias son resúmenes de una sola frase, por eso los ROUGE son bajos para todos los métodos; compáralos entre sí, no con otros trabajos.")
+        st.markdown("- Las longitudes difieren mucho entre métodos y ROUGE (F1) depende de la longitud.")
+        st.markdown("- Se evaluó con noticias (BBC y El País), no con normas ni documentos técnicos de residuos.")
+        st.markdown("- El modelo abstractivo se entrenó con XL-Sum: la fuente XL-Sum le favorece y MLSUM es la comparación más justa.")
+        st.markdown("- En una revisión manual de 6 ejemplos, el abstractivo contradijo el texto en 2, afirmó cosas que el texto impreso no respalda en otros 2 y copió la primera oración en 2.")
 
 
 def render():
-    st.header("📝 Resumen de texto")
+    st.header("Resumen de texto")
     meta = _leer_meta_si_existe()
     try:
         pestanas = st.tabs(["Resumir un texto", "Evaluación y límites"])

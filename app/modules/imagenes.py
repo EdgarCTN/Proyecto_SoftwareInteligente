@@ -19,7 +19,7 @@ ARCHIVO_META = "imagenes_meta.json"
 MAX_MB = 10
 
 
-# ---------- Funciones puras (sin interfaz; las usan también el script de comprobación y las pruebas) ----------
+# Funciones puras (sin interfaz; las usan también el script de comprobación y las pruebas)
 def nombre_clase(clase):
     return config.NOMBRES_CLASES.get(clase, clase)
 
@@ -112,7 +112,7 @@ def _probabilidades(datos, tam):
     return predecir(cargar_keras(ARCHIVO_MODELO), abrir_imagen(datos), tam)
 
 
-# ---------- Interfaz ----------
+# Interfaz
 def _clasificar(meta, clases):
     esquemas = config.CONTENEDORES
     ids = list(esquemas)
@@ -158,7 +158,7 @@ def _clasificar(meta, clases):
         pel = clase_peligrosa(top)
         if pel:
             cp, principal = pel
-            st.error(f"⚠️ {'Residuo' if principal else 'Posible residuo'} peligroso ({nombre_clase(cp)}). No lo tires a la basura común ni lo "
+            st.error(f"{'Residuo' if principal else 'Posible residuo'} peligroso ({nombre_clase(cp)}). No lo tires a la basura común ni lo "
                      "perfores o aplastes. Entrégalo en un punto de acopio autorizado.")
         if not baja:
             info = contenedor_de(clase, esquema_id)
@@ -240,7 +240,7 @@ def _modelo(meta, clases):
 
 
 def render():
-    st.header("🖼️ Clasificación de imágenes de residuos")
+    st.header("Clasificación de imágenes de residuos")
     st.write("Sube la foto de un residuo y el modelo estima de qué tipo es y a qué contenedor iría. Es una ayuda orientativa, no una decisión final.")
     try:
         meta = leer_meta(ARCHIVO_META)

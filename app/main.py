@@ -1,12 +1,12 @@
-"""EcoCiudad IA - interfaz Streamlit: inicio + una pestaña por módulo de IA.
-Ejecutar desde la raíz del proyecto:  streamlit run app/main.py"""
+"""EcoResiduos IA: interfaz Streamlit con una pestaña de inicio y una por módulo.
+Ejecutar desde la raíz del proyecto: streamlit run app/main.py"""
 import importlib
 import sys
 import time
 import traceback
 from pathlib import Path
 
-# Permite `import config` y `import app...` sin importar desde dónde se lance
+# Permite importar config y app sin importar desde dónde se lance
 RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
@@ -16,7 +16,7 @@ import streamlit as st  # noqa: E402
 import config  # noqa: E402
 from app.utils.diagnostico import revisar_todos  # noqa: E402
 
-st.set_page_config(page_title=config.NOMBRE_PROYECTO, page_icon="♻️", layout="wide")
+st.set_page_config(page_title=config.NOMBRE_PROYECTO, layout="wide")
 
 
 def mostrar_modulo(nombre):
@@ -30,7 +30,7 @@ def mostrar_modulo(nombre):
     except ModuleNotFoundError as e:
         if e.name == ruta_modulo:
             estado = "construccion"
-            st.info("🚧 Módulo en construcción.")
+            st.info("Módulo en construcción.")
         else:
             estado, detalle = "error", f"Falta la librería «{e.name}»."
             st.error(f"Falta la librería «{e.name}». Ejecuta: pip install -r requirements.txt")
@@ -51,23 +51,23 @@ def mostrar_modulo(nombre):
     return {"estado": estado, "segundos": time.perf_counter() - t0, "detalle": detalle}
 
 
-st.title(f"♻️ {config.NOMBRE_PROYECTO}")
+st.title(config.NOMBRE_PROYECTO)
 st.caption("Gestión inteligente de residuos urbanos · Software Inteligente (UNMSM, 2026-2)")
 
 with st.sidebar:
     st.subheader("Estado de los módulos")
     try:
         for r in revisar_todos():
-            st.write(("✅ " if r["listo"] else "⏳ ") + r["titulo"])
+            st.write(f"{r['titulo']}: " + ("disponible" if r["listo"] else "incompleto"))
             if r["faltan"]:
                 st.caption("Faltan: " + ", ".join(r["faltan"]))
     except Exception as e:  # noqa: BLE001
         st.caption(f"No se pudo revisar el estado de los módulos: {e}")
-    st.caption("✅ = archivos del módulo presentes (no prueba que funcione) · ⏳ = faltan archivos")
+    st.caption("Disponible: los archivos del módulo están presentes (no prueba que funcione). Incompleto: faltan archivos.")
     with st.expander("Aviso de uso responsable"):
         st.write(config.AVISO_USO)
 
-titulos = ["🏠 Inicio"] + [m["titulo"] for m in config.MODULOS]
+titulos = ["Inicio"] + [m["titulo"] for m in config.MODULOS]
 nombres = ["inicio"] + [m["modulo"] for m in config.MODULOS]
 resultados = {}
 for pestana, titulo, nombre in zip(st.tabs(titulos), titulos, nombres):
@@ -79,7 +79,7 @@ with st.sidebar:
         st.caption("Tiempo de esta ejecución de la página (todas las pestañas se ejecutan en cada interacción; "
                    "los modelos y datos se cargan una sola vez gracias a la caché).")
         for titulo, r in resultados.items():
-            marca = {"ok": "✅", "construccion": "🚧", "error": "❌"}[r["estado"]]
-            st.write(f"{marca} {titulo}: {r['segundos']:.2f} s")
+            estado = {"ok": "correcto", "construccion": "en construcción", "error": "con error"}[r["estado"]]
+            st.write(f"{titulo}: {estado}, {r['segundos']:.2f} s")
             if r["detalle"]:
                 st.caption(r["detalle"])

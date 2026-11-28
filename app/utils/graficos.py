@@ -1,13 +1,6 @@
 """Gráficos reutilizables (plotly) y visualización de métricas desde *_meta.json."""
-import pandas as pd
 import plotly.graph_objects as go
 import plotly.express as px
-
-
-def tabla_metricas(meta):
-    """DataFrame Métrica/Valor a partir de meta['metricas'] (None se muestra como 'pendiente')."""
-    filas = [(k, "pendiente" if v is None else v) for k, v in meta.get("metricas", {}).items()]
-    return pd.DataFrame(filas, columns=["Métrica", "Valor"])
 
 
 def mostrar_metricas(meta):
@@ -27,13 +20,6 @@ def mostrar_metricas(meta):
 
 def grafico_barras(df, x, y, titulo="", color=None):
     fig = px.bar(df, x=x, y=y, color=color, title=titulo)
-    fig.update_layout(margin=dict(t=50, b=20))
-    return fig
-
-
-def grafico_dispersion_2d(df, x, y, color=None, hover=None, titulo=""):
-    """Dispersión 2D (p. ej. países proyectados en 2 componentes, coloreados por clúster)."""
-    fig = px.scatter(df, x=x, y=y, color=color, hover_name=hover, title=titulo)
     fig.update_layout(margin=dict(t=50, b=20))
     return fig
 

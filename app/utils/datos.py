@@ -1,4 +1,4 @@
-"""Lectura de los CSV procesados (generados por src/preparar_datos.py en la Fase 2)."""
+"""Lectura de los CSV procesados (los genera src/preparar_datos.py)."""
 import config
 
 try:
@@ -14,10 +14,6 @@ def ruta_procesado(clave):
     return config.DATA_PROCESSED / config.ARCHIVOS_PROCESADOS[clave]
 
 
-def procesado_existe(clave):
-    return ruta_procesado(clave).exists()
-
-
 @_cache_data
 def cargar_procesado(clave):
     """Devuelve el CSV procesado como DataFrame; error claro si aún no existe."""
@@ -25,6 +21,6 @@ def cargar_procesado(clave):
     ruta = ruta_procesado(clave)
     if not ruta.exists():
         raise FileNotFoundError(
-            f"No existe data/processed/{ruta.name}. Ejecuta python src/preparar_datos.py (Fase 2)."
+            f"No existe data/processed/{ruta.name}. Ejecuta python src/preparar_datos.py."
         )
     return pd.read_csv(ruta)

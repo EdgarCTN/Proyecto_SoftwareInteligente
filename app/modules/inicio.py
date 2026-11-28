@@ -14,7 +14,7 @@ QUE_HACE = {
 
 
 def render():
-    st.header("♻️ Bienvenido a " + config.NOMBRE_PROYECTO)
+    st.header(f"Bienvenido a {config.NOMBRE_PROYECTO}")
     st.write("Aplicación académica con cinco módulos de inteligencia artificial sobre **gestión de residuos urbanos**. "
              "Elige una pestaña. Cada módulo muestra sus propias métricas y limitaciones en su sección «Modelo y métricas».")
 
@@ -22,7 +22,7 @@ def render():
     revision = {r["id"]: r for r in revisar_todos()}
     for m in config.MODULOS:
         r = revision[m["id"]]
-        estado = "✅ listo" if r["listo"] else "⚠️ faltan archivos"
+        estado = "Disponible" if r["listo"] else "Incompleto: faltan archivos"
         filas.append(f"| {m['titulo']} | {QUE_HACE.get(m['id'], '')} | {estado} |")
     st.markdown("\n".join(filas))
     faltan = [f"`{f}`" for r in revision.values() for f in r["faltan"]]

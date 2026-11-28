@@ -1,4 +1,4 @@
-"""Pruebas de integración de la app completa (Fase 8 B). Ejecutar desde la raíz:  python -m pytest tests/test_integracion.py
+"""Pruebas de integración de la app completa. Ejecutar desde la raíz:  python -m pytest tests/test_integracion.py
 Usan los artefactos reales de models/ y data/processed/; las pruebas de entradas inválidas usan datos de juguete escritos a mano (no son resultados)."""
 import sys
 from pathlib import Path
@@ -48,7 +48,7 @@ def test_app_abre_sin_excepciones_ni_errores():
     assert not at.exception, [e.value for e in at.exception]
     assert not at.error, [e.value for e in at.error]
     etiquetas = [t.label for t in at.tabs]
-    for esperado in ["🏠 Inicio"] + [m["titulo"] for m in config.MODULOS]:
+    for esperado in ["Inicio"] + [m["titulo"] for m in config.MODULOS]:
         assert esperado in etiquetas
 
 
@@ -60,11 +60,11 @@ def test_un_modulo_roto_no_tumba_la_app(monkeypatch):
     assert not at.exception
     assert any("El módulo falló: fallo simulado" in e.value for e in at.error)
     assert len(at.error) == 1  # solo ese módulo; los demás siguen funcionando
-    assert "📈 Predicción" in [t.label for t in at.tabs]
+    assert "Predicción" in [t.label for t in at.tabs]
 
 
 def test_modulo_ausente_muestra_en_construccion(monkeypatch):
-    nuevo = {"id": "futuro", "titulo": "🔮 Futuro", "modulo": "modulo_que_no_existe", "meta": "futuro_meta.json"}
+    nuevo = {"id": "futuro", "titulo": "Futuro", "modulo": "modulo_que_no_existe", "meta": "futuro_meta.json"}
     monkeypatch.setattr(config, "MODULOS", config.MODULOS + [nuevo])
     at = abrir_app()
     assert not at.exception

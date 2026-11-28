@@ -17,8 +17,8 @@ Aplicación web académica (Streamlit) con cinco módulos de inteligencia artifi
 
 ## Instalación y ejecución
 ```bash
-git clone <URL-del-repositorio>
-cd <carpeta-del-repositorio>
+git clone https://github.com/EdgarCTN/Proyecto_SoftwareInteligente.git
+cd Proyecto_SoftwareInteligente
 python -m venv venv
 source venv/Scripts/activate      # Git Bash en Windows. En Linux o macOS: source venv/bin/activate
 pip install -r requirements.txt

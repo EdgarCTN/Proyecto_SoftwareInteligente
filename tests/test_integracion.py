@@ -13,6 +13,7 @@ import config  # noqa: E402
 from app.modules import clustering, imagenes, prediccion, resumen, series_tiempo  # noqa: E402
 from app.utils import modelos  # noqa: E402
 from app.utils.diagnostico import revisar_modulo, revisar_todos  # noqa: E402
+from app.utils.interfaz import banner  # noqa: E402
 
 MAIN = str(RAIZ / "app" / "main.py")
 
@@ -50,6 +51,18 @@ def test_app_abre_sin_excepciones_ni_errores():
     etiquetas = [t.label for t in at.tabs]
     for esperado in ["Inicio"] + [m["titulo"] for m in config.MODULOS]:
         assert any(esperado in e for e in etiquetas), esperado
+
+
+def test_diagnostico_por_pestana_queda_en_session_state():
+    # src/perfilar_arranque.py depende de este contrato
+    diag = abrir_app().session_state["diagnostico"]
+    assert set(diag) == {"Inicio"} | {m["titulo"] for m in config.MODULOS}
+    assert all(r["estado"] == "ok" for r in diag.values()), diag
+
+
+def test_banner_escapa_el_html():
+    html = banner("<b>EcoResiduos</b>", "sub", "pie", ["<i>x</i>"])
+    assert "<b>" not in html and "<i>" not in html and "&lt;b&gt;EcoResiduos" in html
 
 
 def test_un_modulo_roto_no_tumba_la_app(monkeypatch):

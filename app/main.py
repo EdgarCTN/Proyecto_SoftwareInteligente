@@ -14,8 +14,7 @@ if str(RAIZ) not in sys.path:
 import streamlit as st  # noqa: E402
 
 import config  # noqa: E402
-from app.utils.diagnostico import revisar_todos  # noqa: E402
-from app.utils.interfaz import etiqueta_pestana, insignia_ejecucion, insignia_estado  # noqa: E402
+from app.utils.interfaz import banner, etiqueta_pestana  # noqa: E402
 
 st.set_page_config(page_title=config.NOMBRE_PROYECTO, page_icon=":material/recycling:", layout="wide")
 
@@ -55,21 +54,9 @@ def mostrar_modulo(nombre):
     return {"estado": estado, "segundos": time.perf_counter() - t0, "detalle": detalle}
 
 
-st.title(config.NOMBRE_PROYECTO)
-st.caption("Gestión inteligente de residuos urbanos · Software Inteligente (UNMSM, 2026-2)")
-
-with st.sidebar:
-    st.subheader("Módulos")
-    try:
-        for r in revisar_todos():
-            st.markdown(f"**{r['titulo']}** {insignia_estado(r['listo'])}")
-            if r["faltan"]:
-                st.caption("Faltan: " + ", ".join(r["faltan"]))
-    except Exception as e:  # noqa: BLE001
-        st.caption(f"No se pudo revisar el estado de los módulos: {e}")
-    st.caption("Disponible significa que los archivos del módulo están presentes; no prueba que funcione.")
-    with st.expander("Aviso de uso responsable", icon=":material/info:"):
-        st.write(config.AVISO_USO)
+st.markdown(banner(config.NOMBRE_PROYECTO, "Gestión inteligente de residuos urbanos", "Software Inteligente · UNMSM · 2026-2",
+                   [f"{len(config.MODULOS)} módulos de IA", "Modelos ya entrenados", "Datos públicos"]),
+            unsafe_allow_html=True)
 
 paginas = [INICIO, *config.MODULOS]
 resultados = {}
@@ -77,10 +64,5 @@ for pestana, pagina in zip(st.tabs([etiqueta_pestana(p["titulo"], p.get("icono")
     with pestana:
         resultados[pagina["titulo"]] = mostrar_modulo(pagina["modulo"])
 
-with st.sidebar, st.expander("Diagnóstico técnico", icon=":material/speed:"):
-    st.caption("Tiempo de esta ejecución de la página. Todas las pestañas se ejecutan en cada interacción; "
-               "los modelos y datos se cargan una sola vez gracias a la caché.")
-    for titulo, r in resultados.items():
-        st.markdown(f"{titulo}: {insignia_ejecucion(r['estado'])} {r['segundos']:.2f} s")
-        if r["detalle"]:
-            st.caption(r["detalle"])
+# Sin interfaz: src/perfilar_arranque.py lee de aquí el tiempo de cada pestaña
+st.session_state["diagnostico"] = resultados

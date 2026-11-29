@@ -2,7 +2,7 @@
 Uso (desde la raíz):  python src/perfilar_arranque.py [--repeticiones 3] [--sin-keras]
 Mide, siempre en procesos nuevos:
 1) cuánto tarda en importarse cada librería pesada;
-2) cuánto tarda cada pestaña en la primera y la segunda ejecución de la página (AppTest, sin navegador),
+2) cuánto tarda cada pestaña en la primera y la segunda ejecución de la página (AppTest, sin navegador, a partir de st.session_state["diagnostico"]),
    qué librerías pesadas quedan cargadas y cuánta memoria usa el proceso (requiere psutil);
 3) cuánto pesa y cuánto tarda en cargarse cada modelo guardado.
 Guarda data/processed/m8_perfil.json (no se versiona). Los tiempos dependen del equipo y de la caché del disco."""
@@ -27,7 +27,7 @@ LIBRERIAS = ["streamlit", "pandas", "plotly.express", "sklearn", "statsmodels.ap
 VIGILADAS = ["tensorflow", "keras", "torch", "transformers", "statsmodels", "sklearn", "scipy", "matplotlib", "plotly", "PIL"]
 
 CODIGO_APP = r"""
-import json, re, sys, time
+import json, sys, time
 t0 = time.perf_counter()
 from streamlit.testing.v1 import AppTest
 t1 = time.perf_counter()
@@ -35,12 +35,7 @@ at = AppTest.from_file(sys.argv[1], default_timeout=600).run()
 t2 = time.perf_counter()
 
 def por_modulo(at):
-    salida = {}
-    for m in at.sidebar.markdown:
-        r = re.match(r"^(.+?): :\w+-badge\[[^\]]*\] ([0-9.]+) s$", m.value)
-        if r:
-            salida[r.group(1)] = float(r.group(2))
-    return salida
+    return {titulo: r["segundos"] for titulo, r in at.session_state["diagnostico"].items()}
 
 primera = por_modulo(at)
 at.run()

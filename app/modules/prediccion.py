@@ -95,7 +95,7 @@ def _simulador(meta, modelo):
         poblacion = st.number_input("Población (habitantes)", min_value=1000, value=int(rg["poblacion"]["mediana"]),
                                     step=100000, format="%d", key="pred_pob")
         region = st.selectbox("Región (código del Banco Mundial)", cat["region_id"], key="pred_region")
-        grupos = [g for g in ORDEN_INGRESO if g in cat.get("income_id", [])]
+        grupos = [g for g in ORDEN_INGRESO if g in meta.get("referencias_app", {}).get("por_ingreso", {})]
         grupo = st.selectbox("Grupo de ingreso para comparar (opcional)", ["(no comparar)"] + grupos, key="pred_grupo",
                              format_func=lambda g: g if g == "(no comparar)" else f"{g} · {NOMBRE_INGRESO.get(g, '')}")
     valores = {"gdp": gdp, "poblacion": poblacion, "region_id": region}

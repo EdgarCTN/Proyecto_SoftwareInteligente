@@ -29,6 +29,7 @@ data/processed/m5_demo_ds7.json
 
 # Mediciones locales (se regeneran con src/medir_arranque.py)
 data/processed/m8_arranque.json
+data/processed/m8_perfil.json
 
 # Credenciales
 .env

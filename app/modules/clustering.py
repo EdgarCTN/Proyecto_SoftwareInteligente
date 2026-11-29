@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import config
-from app.utils.graficos import mostrar_metricas
+from app.utils.graficos import PALETA, aplicar_estilo, mostrar_metricas
 from app.utils.modelos import cargar_joblib, leer_meta
 
 ARCHIVO_MODELO = "clustering_mejor.pkl"
@@ -124,70 +124,74 @@ def _nombre(nombres, c):
 def _pais(meta, art, paises, nombres):
     modo = st.radio("¿Qué quieres explorar?", ["País del dataset", "Perfil nuevo"], horizontal=True, key="clu_modo")
     variables = art["variables"]
+    entrada, resultado = st.columns([1, 2])
+    with entrada, st.container(border=True):
+        if modo == "País del dataset":
+            pais = st.selectbox("País o territorio", sorted(paises["pais"].unique()), key="clu_pais")
+        else:
+            st.caption("Introduce un perfil de residuos; se asigna al grupo cuyo centro está más cerca.")
+            med = paises[variables].median()
+            valores = {}
+            for v in variables:
+                maximo = 10.0 if v == "gpc_kg_hab_dia" else 100.0
+                valores[v] = st.number_input(etiqueta(v), min_value=0.0, max_value=maximo, value=float(round(med[v], 1)),
+                                             step=0.1 if v == "gpc_kg_hab_dia" else 0.5, key=f"clu_in_{v}")
+            comp_vars = [v for v in variables if v != "gpc_kg_hab_dia"]
+            suma, avisos = validar_perfil(valores, comp_vars)
+            st.caption(f"Suma de la composición: {suma:.1f} % (el resto sería caucho, madera y residuos de jardín).")
     seleccion = None
-    if modo == "País del dataset":
-        pais = st.selectbox("País o territorio", sorted(paises["pais"].unique()), key="clu_pais")
-        seleccion = paises[paises["pais"] == pais].iloc[0]
-        c = int(seleccion["cluster"])
-        x = art["prep"].transform(paises.loc[[seleccion.name], variables])[0]
-        vec = vecinos_de_vector(art, paises, x, 5, excluir=seleccion["iso3c"])
-        valores = {v: float(seleccion[v]) for v in variables}
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Grupo", f"Clúster {c}")
-        c2.metric("Países en el grupo", int(meta["perfiles"][str(c)]["n_paises"]))
-        c3.metric("Ingreso · región", f"{seleccion['income_id']} · {seleccion['region_id']}")
-        st.subheader(nombres[c]["nombre"])  # el nombre completo no cabe en un st.metric
-    else:
-        st.caption("Introduce un perfil de residuos; se asigna al grupo cuyo centro está más cerca.")
-        med = paises[variables].median()
-        valores = {}
-        cols = st.columns(len(variables))
-        for col, v in zip(cols, variables):
-            maximo = 10.0 if v == "gpc_kg_hab_dia" else 100.0
-            valores[v] = col.number_input(etiqueta(v), min_value=0.0, max_value=maximo, value=float(round(med[v], 1)),
-                                          step=0.1 if v == "gpc_kg_hab_dia" else 0.5, key=f"clu_in_{v}")
-        comp_vars = [v for v in variables if v != "gpc_kg_hab_dia"]
-        suma, avisos = validar_perfil(valores, comp_vars)
-        st.caption(f"Suma de la composición: {suma:.1f} % (el resto sería caucho, madera y residuos de jardín).")
-        for nivel, texto in avisos:
-            st.error(texto)
-        if avisos:
-            return None
-        c, dist, x = asignar_perfil(art, valores)
-        vec = vecinos_de_vector(art, paises, x, 5)
-        st.metric("Grupo asignado", _nombre(nombres, c))
-        if margen_frontera(dist) < 0.15:
-            st.warning("El perfil está casi a la misma distancia de dos grupos (límite entre ellos): la asignación es poco firme.")
-        figd = px.bar(pd.DataFrame({"grupo": [_nombre(nombres, k) for k in dist], "distancia": list(dist.values())}),
-                      x="grupo", y="distancia", title="Distancia a cada centro (menor = más parecido)")
-        figd.update_layout(margin=dict(t=50, b=20))
-        st.plotly_chart(figd)
+    with resultado:
+        if modo == "País del dataset":
+            seleccion = paises[paises["pais"] == pais].iloc[0]
+            c = int(seleccion["cluster"])
+            x = art["prep"].transform(paises.loc[[seleccion.name], variables])[0]
+            vec = vecinos_de_vector(art, paises, x, 5, excluir=seleccion["iso3c"])
+            valores = {v: float(seleccion[v]) for v in variables}
+            m1, m2 = st.columns(2)
+            m1.metric("Grupo", f"Clúster {c}")
+            m2.metric("Países en el grupo", int(meta["perfiles"][str(c)]["n_paises"]))
+            st.caption(f"Grupo de ingreso: {seleccion['income_id']} · Región: {seleccion['region_id']}")
+            st.subheader(nombres[c]["nombre"])  # el nombre completo no cabe en un st.metric
+        else:
+            for nivel, texto in avisos:
+                st.error(texto)
+            if avisos:
+                return None
+            c, dist, x = asignar_perfil(art, valores)
+            vec = vecinos_de_vector(art, paises, x, 5)
+            st.metric("Grupo asignado", f"Clúster {c}")
+            st.subheader(nombres[c]["nombre"])
+            if margen_frontera(dist) < 0.15:
+                st.warning("El perfil está casi a la misma distancia de dos grupos (límite entre ellos): la asignación es poco firme.")
+            figd = px.bar(pd.DataFrame({"grupo": [_nombre(nombres, k) for k in dist], "distancia": list(dist.values())}),
+                          x="grupo", y="distancia", title="Distancia a cada centro (menor = más parecido)",
+                          color_discrete_sequence=PALETA)
+            st.plotly_chart(aplicar_estilo(figd))
 
-    info = nombres[c]
-    if info["descripcion"]:
-        st.info(info["descripcion"])
-    med_global, sd_global = paises[variables].median(), paises[variables].std()
-    med_cluster = pd.Series(meta["perfiles"][str(c)]["mediana"])
-    tabla = pd.DataFrame({"Variable": [etiqueta(v) for v in variables], "Valor": [valores[v] for v in variables],
-                          "Mediana del grupo": [med_cluster[v] for v in variables], "Mediana global": [med_global[v] for v in variables]})
-    st.dataframe(tabla.round(2))
-    z = pd.DataFrame({"Variable": [etiqueta(v) for v in variables] * 2,
-                      "Serie": ["Este perfil"] * len(variables) + ["Mediana del grupo"] * len(variables),
-                      "Desviaciones vs. mediana global": [(valores[v] - med_global[v]) / sd_global[v] for v in variables]
-                                                         + [(med_cluster[v] - med_global[v]) / sd_global[v] for v in variables]})
-    figz = px.bar(z, x="Variable", y="Desviaciones vs. mediana global", color="Serie", barmode="group",
-                  title="Perfil frente al promedio de los países (en desviaciones estándar)")
-    figz.update_layout(margin=dict(t=50, b=20))
-    st.plotly_chart(figz)
+        info = nombres[c]
+        if info["descripcion"]:
+            st.info(info["descripcion"])
+        med_global, sd_global = paises[variables].median(), paises[variables].std()
+        med_cluster = pd.Series(meta["perfiles"][str(c)]["mediana"])
+        tabla = pd.DataFrame({"Variable": [etiqueta(v) for v in variables], "Valor": [valores[v] for v in variables],
+                              "Mediana del grupo": [med_cluster[v] for v in variables], "Mediana global": [med_global[v] for v in variables]})
+        st.dataframe(tabla.round(2))
+        z = pd.DataFrame({"Variable": [etiqueta(v) for v in variables] * 2,
+                          "Serie": ["Este perfil"] * len(variables) + ["Mediana del grupo"] * len(variables),
+                          "Desviaciones vs. mediana global": [(valores[v] - med_global[v]) / sd_global[v] for v in variables]
+                                                             + [(med_cluster[v] - med_global[v]) / sd_global[v] for v in variables]})
+        figz = px.bar(z, x="Variable", y="Desviaciones vs. mediana global", color="Serie", barmode="group",
+                      title="Perfil frente al promedio de los países (en desviaciones estándar)", color_discrete_sequence=PALETA)
+        st.plotly_chart(aplicar_estilo(figz))
 
-    st.subheader("Países más parecidos")
-    mostrar = vec[["pais", "cluster", "income_id", "region_id", "distancia"]].copy()
-    mostrar["cluster"] = mostrar["cluster"].map(lambda k: nombres[int(k)]["nombre"])
-    mostrar.columns = ["País", "Grupo", "Ingreso", "Región", "Distancia"]
-    st.dataframe(mostrar.round(2))
-    fuera = int((vec["cluster"] != c).sum())
-    if fuera:
-        st.caption(f"{fuera} de los 5 países más parecidos pertenecen a otro grupo: los límites entre grupos son difusos.")
+        st.subheader("Países más parecidos")
+        mostrar = vec[["pais", "cluster", "income_id", "region_id", "distancia"]].copy()
+        mostrar["cluster"] = mostrar["cluster"].map(lambda k: nombres[int(k)]["nombre"])
+        mostrar.columns = ["País", "Grupo", "Ingreso", "Región", "Distancia"]
+        st.dataframe(mostrar.round(2))
+        fuera = int((vec["cluster"] != c).sum())
+        if fuera:
+            st.caption(f"{fuera} de los 5 países más parecidos pertenecen a otro grupo: los límites entre grupos son difusos.")
     return seleccion
 
 
@@ -195,15 +199,18 @@ def _mapa(meta, art, paises, nombres, seleccion):
     var_exp = art["pca"].explained_variance_ratio_
     df = paises.assign(grupo=paises["cluster"].map(lambda k: nombres[int(k)]["nombre"]))
     orden = [nombres[int(k)]["nombre"] for k in art["ids_cluster"]]
-    fig = px.scatter(df, x="pc1", y="pc2", color="grupo", hover_name="pais", hover_data=["income_id", "region_id"],
-                     category_orders={"grupo": orden}, title="Países en 2 dimensiones (PCA) por grupo")
+    fig = px.scatter(df, x="pc1", y="pc2", color="grupo", symbol="grupo", hover_name="pais", hover_data=["income_id", "region_id"],
+                     category_orders={"grupo": orden}, title="Países en 2 dimensiones (PCA) por grupo",
+                     color_discrete_sequence=PALETA)
     if seleccion is not None:
         fig.add_trace(go.Scatter(x=[seleccion["pc1"]], y=[seleccion["pc2"]], mode="markers+text", text=[seleccion["pais"]],
-                                 textposition="top center", marker=dict(size=14, symbol="star", color="black"), name="Seleccionado"))
+                                 textposition="top center", marker={"size": 15, "symbol": "star", "color": "#f2c230", "line": {"width": 1.5, "color": "#222222"}},
+                                 name="Seleccionado"))
     fig.update_xaxes(title=f"PC1 ({var_exp[0] * 100:.0f} % de la varianza)")
     fig.update_yaxes(title=f"PC2 ({var_exp[1] * 100:.0f} %)")
-    fig.update_layout(margin=dict(t=50, b=20))
-    st.plotly_chart(fig)
+    # Los nombres de grupo son largos: la leyenda va debajo para no recortarse ni quitar ancho al gráfico
+    fig.update_layout(legend={"orientation": "h", "yanchor": "top", "y": -0.3, "title": {"text": ""}}, margin={"b": 130})
+    st.plotly_chart(aplicar_estilo(fig))
     st.caption("El mapa resume 7 dimensiones en 2: dos países cercanos aquí pueden diferir en dimensiones que no se ven. "
                "Los grupos se solapan, lo que refleja una estructura débil.")
 
@@ -212,8 +219,7 @@ def _mapa(meta, art, paises, nombres, seleccion):
     z.columns = [etiqueta(v) for v in z.columns]
     figh = px.imshow(z, text_auto=".1f", aspect="auto", color_continuous_scale="RdBu_r", zmin=-2, zmax=2,
                      title="Perfil de cada grupo (mediana frente a la global, en desv. estándar)")
-    figh.update_layout(margin=dict(t=50, b=20))
-    st.plotly_chart(figh)
+    st.plotly_chart(aplicar_estilo(figh))
 
     st.subheader("Los grupos")
     for k in art["ids_cluster"]:
@@ -294,7 +300,7 @@ def render():
             _mapa(meta, art, paises, nombres, seleccion)
         with pestanas[2]:
             _modelo(meta)
-        with st.expander("Aviso de uso responsable y fuentes"):
+        with st.expander("Aviso de uso responsable y fuentes", icon=":material/info:"):
             st.write(config.AVISO_USO)
             st.write("Datos: Banco Mundial, *What a Waste* (nivel país; licencia indicada en la ficha: CC-BY-4.0). Los años de referencia "
                      "difieren entre países, y los nombres y políticas de los grupos son propuestas del equipo, no resultados del algoritmo.")

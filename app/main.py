@@ -15,8 +15,11 @@ import streamlit as st  # noqa: E402
 
 import config  # noqa: E402
 from app.utils.diagnostico import revisar_todos  # noqa: E402
+from app.utils.interfaz import etiqueta_pestana, insignia_ejecucion, insignia_estado  # noqa: E402
 
-st.set_page_config(page_title=config.NOMBRE_PROYECTO, layout="wide")
+st.set_page_config(page_title=config.NOMBRE_PROYECTO, page_icon=":material/recycling:", layout="wide")
+
+INICIO = {"titulo": "Inicio", "modulo": "inicio", "icono": "home"}
 
 
 def mostrar_modulo(nombre):
@@ -30,13 +33,14 @@ def mostrar_modulo(nombre):
     except ModuleNotFoundError as e:
         if e.name == ruta_modulo:
             estado = "construccion"
-            st.info("Módulo en construcción.")
+            st.info("Módulo en construcción.", icon=":material/construction:")
         else:
             estado, detalle = "error", f"Falta la librería «{e.name}»."
-            st.error(f"Falta la librería «{e.name}». Ejecuta: pip install -r requirements.txt")
+            st.error(f"Falta la librería «{e.name}». Instálala con: pip install -r requirements.txt",
+                     icon=":material/error:")
     except Exception as e:  # noqa: BLE001  (error de sintaxis o de importación dentro del módulo)
         estado, detalle = "error", f"No se pudo cargar el módulo: {e}"
-        st.error(detalle)
+        st.error(detalle, icon=":material/error:")
         with st.expander("Detalle técnico del error"):
             st.code(traceback.format_exc())
     else:
@@ -44,7 +48,7 @@ def mostrar_modulo(nombre):
             modulo.render()
         except Exception as e:  # noqa: BLE001
             estado, detalle = "error", f"El módulo falló: {e}"
-            st.error(detalle)
+            st.error(detalle, icon=":material/error:")
             st.caption("El resto de la aplicación sigue funcionando.")
             with st.expander("Detalle técnico del error"):
                 st.code(traceback.format_exc())
@@ -55,31 +59,28 @@ st.title(config.NOMBRE_PROYECTO)
 st.caption("Gestión inteligente de residuos urbanos · Software Inteligente (UNMSM, 2026-2)")
 
 with st.sidebar:
-    st.subheader("Estado de los módulos")
+    st.subheader("Módulos")
     try:
         for r in revisar_todos():
-            st.write(f"{r['titulo']}: " + ("disponible" if r["listo"] else "incompleto"))
+            st.markdown(f"**{r['titulo']}** {insignia_estado(r['listo'])}")
             if r["faltan"]:
                 st.caption("Faltan: " + ", ".join(r["faltan"]))
     except Exception as e:  # noqa: BLE001
         st.caption(f"No se pudo revisar el estado de los módulos: {e}")
-    st.caption("Disponible: los archivos del módulo están presentes (no prueba que funcione). Incompleto: faltan archivos.")
-    with st.expander("Aviso de uso responsable"):
+    st.caption("Disponible significa que los archivos del módulo están presentes; no prueba que funcione.")
+    with st.expander("Aviso de uso responsable", icon=":material/info:"):
         st.write(config.AVISO_USO)
 
-titulos = ["Inicio"] + [m["titulo"] for m in config.MODULOS]
-nombres = ["inicio"] + [m["modulo"] for m in config.MODULOS]
+paginas = [INICIO, *config.MODULOS]
 resultados = {}
-for pestana, titulo, nombre in zip(st.tabs(titulos), titulos, nombres):
+for pestana, pagina in zip(st.tabs([etiqueta_pestana(p["titulo"], p.get("icono")) for p in paginas]), paginas):
     with pestana:
-        resultados[titulo] = mostrar_modulo(nombre)
+        resultados[pagina["titulo"]] = mostrar_modulo(pagina["modulo"])
 
-with st.sidebar:
-    with st.expander("Diagnóstico técnico"):
-        st.caption("Tiempo de esta ejecución de la página (todas las pestañas se ejecutan en cada interacción; "
-                   "los modelos y datos se cargan una sola vez gracias a la caché).")
-        for titulo, r in resultados.items():
-            estado = {"ok": "correcto", "construccion": "en construcción", "error": "con error"}[r["estado"]]
-            st.write(f"{titulo}: {estado}, {r['segundos']:.2f} s")
-            if r["detalle"]:
-                st.caption(r["detalle"])
+with st.sidebar, st.expander("Diagnóstico técnico", icon=":material/speed:"):
+    st.caption("Tiempo de esta ejecución de la página. Todas las pestañas se ejecutan en cada interacción; "
+               "los modelos y datos se cargan una sola vez gracias a la caché.")
+    for titulo, r in resultados.items():
+        st.markdown(f"{titulo}: {insignia_ejecucion(r['estado'])} {r['segundos']:.2f} s")
+        if r["detalle"]:
+            st.caption(r["detalle"])

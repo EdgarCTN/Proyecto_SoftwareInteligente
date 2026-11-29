@@ -3,6 +3,7 @@ import streamlit as st
 
 import config
 from app.utils.diagnostico import revisar_todos
+from app.utils.interfaz import etiqueta_pestana, insignia_estado
 
 QUE_HACE = {
     "prediccion": "Estima la generación de residuos por persona y día de un país a partir de su PIB, población y región.",
@@ -16,15 +17,15 @@ QUE_HACE = {
 def render():
     st.header(f"Bienvenido a {config.NOMBRE_PROYECTO}")
     st.write("Aplicación académica con cinco módulos de inteligencia artificial sobre **gestión de residuos urbanos**. "
-             "Elige una pestaña. Cada módulo muestra sus propias métricas y limitaciones en su sección «Modelo y métricas».")
+             "Cada módulo muestra sus propias métricas y limitaciones en su sección «Modelo y métricas».")
 
-    filas = ["| Módulo | Qué hace | Estado |", "|---|---|---|"]
     revision = {r["id"]: r for r in revisar_todos()}
-    for m in config.MODULOS:
-        r = revision[m["id"]]
-        estado = "Disponible" if r["listo"] else "Incompleto: faltan archivos"
-        filas.append(f"| {m['titulo']} | {QUE_HACE.get(m['id'], '')} | {estado} |")
-    st.markdown("\n".join(filas))
+    for inicio in range(0, len(config.MODULOS), 3):
+        for columna, m in zip(st.columns(3), config.MODULOS[inicio:inicio + 3]):
+            with columna, st.container(border=True):
+                st.markdown(f"**{etiqueta_pestana(m['titulo'], m.get('icono'))}**")
+                st.write(QUE_HACE.get(m["id"], ""))
+                st.markdown(insignia_estado(revision[m["id"]]["listo"]))
     faltan = [f"`{f}`" for r in revision.values() for f in r["faltan"]]
     if faltan:
         st.warning("Archivos que faltan: " + ", ".join(faltan) + ". El resto de la aplicación sigue funcionando.")
@@ -40,7 +41,7 @@ def render():
         "- **Licencias:** los conjuntos de datos y modelos tienen licencias propias (algunos de uso no comercial). "
         "Consulta la sección «Fuentes» de cada módulo y el informe técnico antes de reutilizarlos."
     )
-    with st.expander("Aviso completo"):
+    with st.expander("Aviso completo", icon=":material/info:"):
         st.write(config.AVISO_USO)
     st.caption("Proyecto del curso Software Inteligente (UNMSM, 2026-2). Todas las métricas mostradas provienen de ejecuciones reales "
                "guardadas en `models/*_meta.json`; la app no entrena modelos.")

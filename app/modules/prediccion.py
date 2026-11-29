@@ -8,7 +8,7 @@ import streamlit as st
 
 import config
 from app.utils.datos import cargar_procesado
-from app.utils.graficos import mostrar_metricas
+from app.utils.graficos import PALETA, aplicar_estilo, mostrar_metricas
 from app.utils.modelos import cargar_joblib, leer_meta
 
 ARCHIVO_MODELO = "prediccion_mejor.pkl"
@@ -87,7 +87,7 @@ def _simulador(meta, modelo):
     rg, cat = meta["rangos_variables"], meta["categorias"]
     rmse, n_prueba = meta["metricas"]["RMSE"], meta["n_prueba"]
     entrada, resultado = st.columns([1, 2])
-    with entrada:
+    with entrada, st.container(border=True):
         st.subheader("Datos del país")
         gdp = st.number_input("PIB (en las unidades del dataset)", min_value=0.0, value=float(round(rg["gdp"]["mediana"])),
                               step=500.0, format="%.0f", key="pred_gdp",
@@ -107,14 +107,15 @@ def _simulador(meta, modelo):
         return
     pred, hubo_neg = estimar(modelo, tabla)
     est = float(pred[0])
-    with resultado:
+    with resultado, st.container(border=True):
         st.subheader("Estimación")
         for nivel, texto in avisos_rango(gdp, poblacion, meta):
             (st.warning if nivel == "warning" else st.info)(texto)
-        c1, c2, c3 = st.columns(3)
-        c1.metric("Generación per cápita", f"{est:.2f} kg/hab/día")
-        c2.metric("Banda orientativa (± error típico)", f"{max(est - rmse, 0):.2f} a {est + rmse:.2f}")
-        c3.metric("Equivale a (nacional)", f"{fmt(est * poblacion * 365 / 1000)} t/año")
+        m1, m2 = st.columns(2)
+        m1.metric("Per cápita (kg/hab/día)", f"{est:.2f}")
+        m2.metric("Banda orientativa (kg/hab/día)", f"{max(est - rmse, 0):.2f} a {est + rmse:.2f}",
+                  help="La estimación más o menos el error típico (RMSE de prueba). No es un intervalo de confianza formal.")
+        st.metric("Total nacional equivalente (t/año)", fmt(est * poblacion * 365 / 1000))
         st.caption(f"Error típico = RMSE en {n_prueba} países de prueba ({rmse:.2f} kg/hab/día); no es un intervalo de confianza formal. "
                    "Es un promedio nacional estimado, no una ciudad.")
         if hubo_neg:
@@ -130,21 +131,21 @@ def _simulador(meta, modelo):
         ref_g = referencia(meta, "por_ingreso", grupo)
         if ref_g:
             nombres.append(f"Promedio grupo {grupo} (n = {ref_g['n']})"); valores_y.append(ref_g["media"]); errores.append(0)
-    fig = go.Figure(go.Bar(x=nombres, y=valores_y, error_y=dict(type="data", array=errores, visible=True)))
-    fig.update_layout(title="Comparación (kg/hab/día)", yaxis_title="kg/hab/día", margin=dict(t=50, b=20))
-    st.plotly_chart(fig)
+    fig = go.Figure(go.Bar(x=nombres, y=valores_y, error_y={"type": "data", "array": errores, "visible": True}))
+    fig.update_layout(title="Comparación (kg/hab/día)", yaxis_title="kg/hab/día")
+    st.plotly_chart(aplicar_estilo(fig))
 
     st.subheader("¿Qué pasa si cambia el PIB?")
     curva = curva_pib(modelo, meta, poblacion, region)
     figc = go.Figure()
     figc.add_trace(go.Scatter(x=list(curva["gdp"]) + list(curva["gdp"][::-1]),
                               y=list(curva["estimacion"] + rmse) + list((curva["estimacion"] - rmse).clip(lower=0)[::-1]),
-                              fill="toself", line=dict(width=0), opacity=0.2, name="± error típico"))
+                              fill="toself", line={"width": 0}, opacity=0.2, name="± error típico"))
     figc.add_trace(go.Scatter(x=curva["gdp"], y=curva["estimacion"], mode="lines", name="Estimación"))
-    figc.add_trace(go.Scatter(x=[gdp], y=[est], mode="markers", name="Tu valor", marker=dict(size=11)))
+    figc.add_trace(go.Scatter(x=[gdp], y=[est], mode="markers", name="Tu valor", marker={"size": 11}))
     figc.update_layout(title="Estimación según el PIB (población y región fijas)", xaxis_title="PIB (escala logarítmica)",
-                       yaxis_title="kg/hab/día", xaxis_type="log", margin=dict(t=50, b=20))
-    st.plotly_chart(figc)
+                       yaxis_title="kg/hab/día", xaxis_type="log")
+    st.plotly_chart(aplicar_estilo(figc))
     st.caption("Es una asociación entre países, no una causa: subir el PIB de un país no garantiza que aumente su generación.")
 
 
@@ -164,9 +165,9 @@ def _paises(meta, modelo):
     pred, _ = estimar(modelo, construir_tabla({f: fila[f] for f in meta["features"]}, meta["features"]))
     real = fila["gpc_kg_hab_dia"]
     c1, c2, c3 = st.columns(3)
-    c1.metric("Valor real (derivado)", "sin dato" if pd.isna(real) else f"{real:.2f} kg/hab/día")
-    c2.metric("Ajuste del modelo", f"{pred[0]:.2f} kg/hab/día")
-    c3.metric("Diferencia", "—" if pd.isna(real) else f"{pred[0] - real:+.2f}")
+    c1.metric("Real, derivado (kg/hab/día)", "sin dato" if pd.isna(real) else f"{real:.2f}")
+    c2.metric("Ajuste del modelo (kg/hab/día)", f"{pred[0]:.2f}")
+    c3.metric("Diferencia (kg/hab/día)", "sin dato" if pd.isna(real) else f"{pred[0] - real:+.2f}")
     ref_r, ref_g = referencia(meta, "por_region", fila["region_id"]), referencia(meta, "por_ingreso", fila["income_id"])
     st.caption(f"Región {fila['region_id']}: promedio {ref_r['media']:.2f} (n = {ref_r['n']}) · "
                f"Grupo {fila['income_id']}: promedio {ref_g['media']:.2f} (n = {ref_g['n']})." if ref_r and ref_g
@@ -195,9 +196,9 @@ def _modelo(meta):
     imp = meta.get("importancia_permutacion")
     if imp:
         fig = px.bar(pd.DataFrame({"variable": list(imp), "aumento_RMSE": list(imp.values())}).sort_values("aumento_RMSE"),
-                     x="aumento_RMSE", y="variable", orientation="h", title="Importancia por permutación (aumento del RMSE)")
-        fig.update_layout(margin=dict(t=50, b=20))
-        st.plotly_chart(fig)
+                     x="aumento_RMSE", y="variable", orientation="h", title="Importancia por permutación (aumento del RMSE)",
+                     color_discrete_sequence=PALETA)
+        st.plotly_chart(aplicar_estilo(fig))
     st.markdown(f"**Variables:** {', '.join(meta['features'])} · **Parámetros:** {meta.get('parametros', {})} · "
                 f"**Entrenamiento:** {meta['n_entrenamiento']} países · **Fecha:** {meta.get('fecha', 's/f')}")
     for nombre, pie in (("m1_comparacion_cv.png", "Comparación de modelos (validación cruzada)"),
@@ -229,7 +230,7 @@ def render():
                                        (pestanas[2], _modelo, (meta,))):
             with pestana:
                 funcion(*args)
-        with st.expander("Aviso de uso responsable y fuentes"):
+        with st.expander("Aviso de uso responsable y fuentes", icon=":material/info:"):
             st.write(config.AVISO_USO)
             st.write("Datos: Banco Mundial, *What a Waste* (nivel país; licencia indicada en la ficha: CC-BY-4.0). Los años de referencia "
                      "difieren entre países y la relación con el PIB es una asociación, no una causa.")

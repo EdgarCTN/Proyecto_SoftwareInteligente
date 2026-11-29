@@ -21,13 +21,13 @@ ARCHIVOS_PROCESADOS = {
     "textos": "textos_residuos.csv",
 }
 
-# Módulos de la app: `modulo` = archivo en app/modules/, `meta` = metadatos en models/
+# Módulos de la app: `modulo` = archivo en app/modules/, `meta` = metadatos en models/, `icono` = icono Material de la pestaña
 MODULOS = [
-    {"id": "prediccion", "titulo": "Predicción", "modulo": "prediccion", "meta": "prediccion_meta.json"},
-    {"id": "series", "titulo": "Series temporales", "modulo": "series_tiempo", "meta": "serie_meta.json"},
-    {"id": "imagenes", "titulo": "Imágenes", "modulo": "imagenes", "meta": "imagenes_meta.json"},
-    {"id": "clustering", "titulo": "Clustering", "modulo": "clustering", "meta": "clustering_meta.json"},
-    {"id": "resumen", "titulo": "Resumen", "modulo": "resumen", "meta": "resumen_meta.json"},
+    {"id": "prediccion", "titulo": "Predicción", "modulo": "prediccion", "meta": "prediccion_meta.json", "icono": "query_stats"},
+    {"id": "series", "titulo": "Series temporales", "modulo": "series_tiempo", "meta": "serie_meta.json", "icono": "show_chart"},
+    {"id": "imagenes", "titulo": "Imágenes", "modulo": "imagenes", "meta": "imagenes_meta.json", "icono": "image"},
+    {"id": "clustering", "titulo": "Clustering", "modulo": "clustering", "meta": "clustering_meta.json", "icono": "bubble_chart"},
+    {"id": "resumen", "titulo": "Resumen", "modulo": "resumen", "meta": "resumen_meta.json", "icono": "summarize"},
 ]
 
 # Archivos que cada módulo necesita para funcionar (los usa app/utils/diagnostico.py; no se descargan ni se generan aquí)

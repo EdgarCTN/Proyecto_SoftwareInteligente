@@ -49,7 +49,7 @@ def test_app_abre_sin_excepciones_ni_errores():
     assert not at.error, [e.value for e in at.error]
     etiquetas = [t.label for t in at.tabs]
     for esperado in ["Inicio"] + [m["titulo"] for m in config.MODULOS]:
-        assert esperado in etiquetas
+        assert any(esperado in e for e in etiquetas), esperado
 
 
 def test_un_modulo_roto_no_tumba_la_app(monkeypatch):
@@ -60,7 +60,7 @@ def test_un_modulo_roto_no_tumba_la_app(monkeypatch):
     assert not at.exception
     assert any("El módulo falló: fallo simulado" in e.value for e in at.error)
     assert len(at.error) == 1  # solo ese módulo; los demás siguen funcionando
-    assert "Predicción" in [t.label for t in at.tabs]
+    assert any("Predicción" in t.label for t in at.tabs)
 
 
 def test_modulo_ausente_muestra_en_construccion(monkeypatch):

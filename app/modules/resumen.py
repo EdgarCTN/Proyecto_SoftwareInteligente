@@ -184,7 +184,7 @@ def _resumir(meta):
     c1, c2 = st.columns([3, 1])
     with c2:
         st.button("Usar un texto de ejemplo", on_click=_cargar_ejemplo, help="Texto escrito para el proyecto sobre gestión de residuos.")
-        archivo = st.file_uploader("…o sube un .txt (máx. 1 MB)", type=["txt"], help="Streamlit muestra su límite general de 200 MB, pero este módulo solo acepta archivos de hasta 1 MB.")
+        archivo = st.file_uploader("…o sube un .txt (máx. 1 MB)", type=["txt"], help="Este módulo solo acepta archivos de texto de hasta 1 MB.")
     texto_subido = ""
     if archivo is not None:
         if archivo.size > MAX_BYTES_ARCHIVO:
@@ -251,12 +251,13 @@ def _resumir(meta):
             st.caption("El texto es muy largo: primero se tomó una oración por bloque y luego se aplicó TextRank. Este procedimiento no se evaluó con ROUGE.")
     segundos = time.perf_counter() - inicio
 
-    st.subheader("Resumen")
-    st.write(resumen)
-    m = st.columns(3)
-    m[0].metric("Palabras del original", f"{tx.contar_palabras(texto):,}")
-    m[1].metric("Palabras del resumen", f"{tx.contar_palabras(resumen):,}")
-    m[2].metric("Tiempo de resumen", f"{segundos:.1f} s")
+    with st.container(border=True):
+        st.subheader("Resumen")
+        st.write(resumen)
+        m = st.columns(3)
+        m[0].metric("Palabras del original", f"{tx.contar_palabras(texto):,}")
+        m[1].metric("Palabras del resumen", f"{tx.contar_palabras(resumen):,}")
+        m[2].metric("Tiempo de resumen", f"{segundos:.1f} s")
     if t_carga > 2:
         st.caption(f"Carga del modelo: {t_carga:.0f} s (la primera vez incluye la descarga; después queda en memoria y no se repite). No está sumada arriba.")
     if es_abstractivo:
@@ -304,7 +305,7 @@ def render():
             _resumir(meta)
         with pestanas[1]:
             _evaluacion(meta)
-        with st.expander("Aviso de uso responsable y fuentes"):
+        with st.expander("Aviso de uso responsable y fuentes", icon=":material/info:"):
             st.write(config.AVISO_USO)
             st.write("No pegues textos con datos personales: el texto se procesa en el equipo donde corre la app y no se guarda. "
                      "TextRank: Mihalcea y Tarau (2004), implementación propia. Modelo abstractivo: `csebuetnlp/mT5_multilingual_XLSum` (licencia "

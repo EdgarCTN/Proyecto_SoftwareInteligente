@@ -130,11 +130,13 @@ def _pronostico(sid, archivo_modelo, meta_serie_json, firma):
 
 def _pronosticar_ui(meta):
     series = meta["series"]
-    c1, c2, c3 = st.columns([2, 1, 1])
-    sid = c1.selectbox("Serie", list(series), format_func=lambda i: f"{i} · {series[i]['nombre']}")
-    hmax = int(meta.get("horizonte_max", 12))
-    h = c2.slider("Meses a pronosticar", 1, hmax, hmax)
-    ventana = c3.selectbox("Histórico a mostrar", [36, 60, 120, 0], index=1, format_func=lambda v: "Todo" if v == 0 else f"Últimos {v // 12} años")
+    controles, grafico = st.columns([1, 3])
+    with controles, st.container(border=True):
+        sid = st.radio("Serie", list(series), format_func=lambda i: f"{i} · {series[i]['nombre']}")
+        hmax = int(meta.get("horizonte_max", 12))
+        h = st.slider("Meses a pronosticar", 1, hmax, hmax)
+        ventana = st.selectbox("Histórico a mostrar", [36, 60, 120, 0], index=1,
+                               format_func=lambda v: "Todo" if v == 0 else f"Últimos {v // 12} años")
     ms = series[sid]
     ruta = config.MODELS_DIR / ms["archivo_modelo"]
     firma = ruta.stat().st_mtime_ns if ruta.exists() else 0
@@ -146,16 +148,17 @@ def _pronosticar_ui(meta):
     con_intervalo = p["inferior"].notna().all()
     fig = grafico_pronostico(hist, p["pronostico"], p["inferior"] if con_intervalo else None, p["superior"] if con_intervalo else None,
                              titulo=f"{ms['nombre']}: histórico y pronóstico a {h} meses", unidad="toneladas por mes")
-    st.plotly_chart(fig)
+    with grafico:
+        st.plotly_chart(fig)
     g, mt = ms["ganador"], ms["metricas_test"]
     k = st.columns(4)
     k[0].metric("Modelo elegido", CORTOS.get(g, g), help=nombre_modelo(g))
-    k[1].metric("RMSE en prueba", f"{fmt(mt['RMSE'])} t/mes")
-    k[2].metric("MAE en prueba", f"{fmt(mt['MAE'])} t/mes")
+    k[1].metric("RMSE en prueba (t/mes)", fmt(mt["RMSE"]))
+    k[2].metric("MAE en prueba (t/mes)", fmt(mt["MAE"]))
     k[3].metric("MAPE en prueba", f"{mt['MAPE']:.1f} %")
     if origen == "csv":
-        st.warning(f"No pude usar el modelo guardado y muestro la tabla de pronóstico del entrenamiento ({aviso}). "
-                   "Revisa que la versión de statsmodels sea la del campo `librerias` de `serie_meta.json`.")
+        st.warning(f"No se pudo usar el modelo guardado; se muestra la tabla de pronóstico del entrenamiento ({aviso}). "
+                   "Comprueba que la versión de statsmodels coincida con la del campo `librerias` de `serie_meta.json`.")
     if not ms.get("intervalo", False):
         st.info(f"El modelo elegido es «{nombre_modelo(g)}», un modelo simple: {DESCRIPCION_SIMPLE.get(g, 'no calcula intervalo')}. "
                 "No calcula intervalo, y ningún modelo más complejo lo superó en la validación de esta serie.")
@@ -221,7 +224,7 @@ def render():
             _pronosticar_ui(meta)
         with pestanas[1]:
             _modelos_ui(meta)
-        with st.expander("Aviso de uso responsable y fuentes"):
+        with st.expander("Aviso de uso responsable y fuentes", icon=":material/info:"):
             st.write(config.AVISO_USO)
             st.write("Datos: DSNY Monthly Tonnage Data (NYC Open Data); consulta sus términos de uso en el portal. Modelos entrenados con statsmodels y TensorFlow.")
     except Exception as e:  # noqa: BLE001

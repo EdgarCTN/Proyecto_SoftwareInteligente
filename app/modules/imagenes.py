@@ -140,7 +140,7 @@ def _clasificar(meta, clases):
             st.error(f"No se pudo leer la imagen ({e}). Prueba con otro archivo jpg o png.")
             return
         try:
-            with st.spinner("Clasificando…"):
+            with st.spinner("Clasificando. La primera vez se carga el modelo y puede tardar varios segundos…"):
                 probs = _probabilidades(datos, tam_entrada(meta))
         except ImportError:
             st.error("Falta TensorFlow para clasificar imágenes. Instálalo con: pip install -r requirements.txt")

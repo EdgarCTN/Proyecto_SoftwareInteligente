@@ -1,12 +1,12 @@
-"""EcoCiudad IA - interfaz Streamlit: inicio + una pestaña por módulo de IA.
-Ejecutar desde la raíz del proyecto:  streamlit run app/main.py"""
+"""EcoResiduos IA: interfaz Streamlit con una pestaña de inicio y una por módulo.
+Ejecutar desde la raíz del proyecto: streamlit run app/main.py"""
 import importlib
 import sys
 import time
 import traceback
 from pathlib import Path
 
-# Permite `import config` y `import app...` sin importar desde dónde se lance
+# Permite importar config y app sin importar desde dónde se lance
 RAIZ = Path(__file__).resolve().parent.parent
 if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
@@ -14,9 +14,11 @@ if str(RAIZ) not in sys.path:
 import streamlit as st  # noqa: E402
 
 import config  # noqa: E402
-from app.utils.diagnostico import revisar_todos  # noqa: E402
+from app.utils.interfaz import banner, etiqueta_pestana  # noqa: E402
 
-st.set_page_config(page_title=config.NOMBRE_PROYECTO, page_icon="♻️", layout="wide")
+st.set_page_config(page_title=config.NOMBRE_PROYECTO, page_icon=":material/recycling:", layout="wide")
+
+INICIO = {"titulo": "Inicio", "modulo": "inicio", "icono": "home"}
 
 
 def mostrar_modulo(nombre):
@@ -30,13 +32,14 @@ def mostrar_modulo(nombre):
     except ModuleNotFoundError as e:
         if e.name == ruta_modulo:
             estado = "construccion"
-            st.info("🚧 Módulo en construcción.")
+            st.info("Módulo en construcción.", icon=":material/construction:")
         else:
             estado, detalle = "error", f"Falta la librería «{e.name}»."
-            st.error(f"Falta la librería «{e.name}». Ejecuta: pip install -r requirements.txt")
+            st.error(f"Falta la librería «{e.name}». Instálala con: pip install -r requirements.txt",
+                     icon=":material/error:")
     except Exception as e:  # noqa: BLE001  (error de sintaxis o de importación dentro del módulo)
         estado, detalle = "error", f"No se pudo cargar el módulo: {e}"
-        st.error(detalle)
+        st.error(detalle, icon=":material/error:")
         with st.expander("Detalle técnico del error"):
             st.code(traceback.format_exc())
     else:
@@ -44,42 +47,22 @@ def mostrar_modulo(nombre):
             modulo.render()
         except Exception as e:  # noqa: BLE001
             estado, detalle = "error", f"El módulo falló: {e}"
-            st.error(detalle)
+            st.error(detalle, icon=":material/error:")
             st.caption("El resto de la aplicación sigue funcionando.")
             with st.expander("Detalle técnico del error"):
                 st.code(traceback.format_exc())
     return {"estado": estado, "segundos": time.perf_counter() - t0, "detalle": detalle}
 
 
-st.title(f"♻️ {config.NOMBRE_PROYECTO}")
-st.caption("Gestión inteligente de residuos urbanos · Software Inteligente (UNMSM, 2026-2)")
+st.markdown(banner(config.NOMBRE_PROYECTO, "Gestión inteligente de residuos urbanos", "Software Inteligente · UNMSM · 2026-2",
+                   [f"{len(config.MODULOS)} módulos de IA", "Modelos ya entrenados", "Datos públicos"]),
+            unsafe_allow_html=True)
 
-with st.sidebar:
-    st.subheader("Estado de los módulos")
-    try:
-        for r in revisar_todos():
-            st.write(("✅ " if r["listo"] else "⏳ ") + r["titulo"])
-            if r["faltan"]:
-                st.caption("Faltan: " + ", ".join(r["faltan"]))
-    except Exception as e:  # noqa: BLE001
-        st.caption(f"No se pudo revisar el estado de los módulos: {e}")
-    st.caption("✅ = archivos del módulo presentes (no prueba que funcione) · ⏳ = faltan archivos")
-    with st.expander("Aviso de uso responsable"):
-        st.write(config.AVISO_USO)
-
-titulos = ["🏠 Inicio"] + [m["titulo"] for m in config.MODULOS]
-nombres = ["inicio"] + [m["modulo"] for m in config.MODULOS]
+paginas = [INICIO, *config.MODULOS]
 resultados = {}
-for pestana, titulo, nombre in zip(st.tabs(titulos), titulos, nombres):
+for pestana, pagina in zip(st.tabs([etiqueta_pestana(p["titulo"], p.get("icono")) for p in paginas]), paginas):
     with pestana:
-        resultados[titulo] = mostrar_modulo(nombre)
+        resultados[pagina["titulo"]] = mostrar_modulo(pagina["modulo"])
 
-with st.sidebar:
-    with st.expander("Diagnóstico técnico"):
-        st.caption("Tiempo de esta ejecución de la página (todas las pestañas se ejecutan en cada interacción; "
-                   "los modelos y datos se cargan una sola vez gracias a la caché).")
-        for titulo, r in resultados.items():
-            marca = {"ok": "✅", "construccion": "🚧", "error": "❌"}[r["estado"]]
-            st.write(f"{marca} {titulo}: {r['segundos']:.2f} s")
-            if r["detalle"]:
-                st.caption(r["detalle"])
+# Sin interfaz: src/perfilar_arranque.py lee de aquí el tiempo de cada pestaña
+st.session_state["diagnostico"] = resultados

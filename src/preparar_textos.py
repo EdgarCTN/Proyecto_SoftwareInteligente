@@ -1,10 +1,10 @@
 """Prepara los textos de evaluación del módulo 5: DS5 (XL-Sum, español) y DS6 (MLSUM, español).
 Solo usa la partición *test* (no se entrena ningún modelo). Genera data/processed/textos_residuos.csv
-(NO va al repositorio: licencia no comercial), log_textos.txt y revision_filtro.csv (revisión manual).
+(no va al repositorio: licencia no comercial), log_textos.txt y revision_filtro.csv (revisión manual).
 Uso, desde la raíz:  python src/preparar_textos.py [--n 500] [--fuente xlsum|mlsum|ambas]
                      [--xlsum_archivo RUTA] [--mlsum_archivo RUTA]
 Carga: (1) archivos parquet de la rama «refs/convert/parquet» del Hub (vía huggingface_hub, ya instalado con `datasets`);
-(2) si falla, un archivo local de la partición test (.parquet, .csv, .jsonl) descargado a mano desde las fuentes de C3."""
+(2) si falla, un archivo local de la partición test (.parquet, .csv, .jsonl) descargado a mano desde las fuentes originales."""
 import argparse
 import re
 import sys

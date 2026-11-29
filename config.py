@@ -1,7 +1,7 @@
-"""Configuración central de EcoCiudad IA: rutas, semilla y registro de módulos."""
+"""Configuración central de EcoResiduos IA: rutas, semilla, módulos y esquemas de contenedores."""
 from pathlib import Path
 
-NOMBRE_PROYECTO = "EcoCiudad IA"
+NOMBRE_PROYECTO = "EcoResiduos IA"
 RANDOM_STATE = 42
 
 # Rutas relativas a la raíz del proyecto (nunca absolutas)
@@ -12,7 +12,7 @@ IMG_DIR = BASE_DIR / "data" / "imagenes"
 MODELS_DIR = BASE_DIR / "models"
 DOCS_DIR = BASE_DIR / "docs"
 
-# Datos procesados (nombres provisionales de C3 sec. 4; la Fase 2 los confirma)
+# Archivos de data/processed/ por clave
 ARCHIVOS_PROCESADOS = {
     "paises": "paises_residuos.csv",
     "dsny_distritos": "dsny_distritos_mensual.csv",
@@ -21,13 +21,13 @@ ARCHIVOS_PROCESADOS = {
     "textos": "textos_residuos.csv",
 }
 
-# Módulos de la app: `modulo` = archivo en app/modules/, `meta` = metadatos en models/
+# Módulos de la app: `modulo` = archivo en app/modules/, `meta` = metadatos en models/, `icono` = icono Material de la pestaña
 MODULOS = [
-    {"id": "prediccion", "titulo": "📈 Predicción", "modulo": "prediccion", "meta": "prediccion_meta.json"},
-    {"id": "series", "titulo": "🕒 Series temporales", "modulo": "series_tiempo", "meta": "serie_meta.json"},
-    {"id": "imagenes", "titulo": "🖼️ Imágenes", "modulo": "imagenes", "meta": "imagenes_meta.json"},
-    {"id": "clustering", "titulo": "🧩 Clustering", "modulo": "clustering", "meta": "clustering_meta.json"},
-    {"id": "resumen", "titulo": "📝 Resumen", "modulo": "resumen", "meta": "resumen_meta.json"},
+    {"id": "prediccion", "titulo": "Predicción", "modulo": "prediccion", "meta": "prediccion_meta.json", "icono": "query_stats"},
+    {"id": "series", "titulo": "Series temporales", "modulo": "series_tiempo", "meta": "serie_meta.json", "icono": "show_chart"},
+    {"id": "imagenes", "titulo": "Imágenes", "modulo": "imagenes", "meta": "imagenes_meta.json", "icono": "image"},
+    {"id": "clustering", "titulo": "Clustering", "modulo": "clustering", "meta": "clustering_meta.json", "icono": "bubble_chart"},
+    {"id": "resumen", "titulo": "Resumen", "modulo": "resumen", "meta": "resumen_meta.json", "icono": "summarize"},
 ]
 
 # Archivos que cada módulo necesita para funcionar (los usa app/utils/diagnostico.py; no se descargan ni se generan aquí)
@@ -40,14 +40,14 @@ ARTEFACTOS_MODULO = {
     "resumen": {"models": ["resumen_meta.json"], "data": []},
 }
 
-# --- Módulo 3 (imágenes): nombres, contenedores y umbrales (clases reales de models/clases_imagenes.json) ---
+# Imágenes: nombres de clase, contenedores y umbrales (las clases salen de models/clases_imagenes.json)
 NOMBRES_CLASES = {
     "battery": "Batería o pila", "biological": "Residuo orgánico", "cardboard": "Cartón", "clothes": "Ropa",
     "glass": "Vidrio", "metal": "Metal", "paper": "Papel", "plastic": "Plástico", "shoes": "Zapatos",
     "trash": "Basura general",
 }
 RESIDUOS_PELIGROSOS = ["battery"]
-# Umbrales HEURÍSTICOS (no derivados de los datos; el modelo no se calibró):
+# Umbrales heurísticos: no salen de los datos ni de una calibración del modelo
 UMBRAL_CONFIANZA = 0.60            # por debajo se pide otra foto y no se sugiere contenedor
 UMBRAL_PELIGROSO_POSIBLE = 0.20    # si una clase peligrosa (2.ª o 3.ª) llega a esta probabilidad, se avisa igual
 ESQUEMA_PREDETERMINADO = "proyecto"
@@ -63,12 +63,12 @@ def _c(color, contenedor, origen, nota=""):
 
 _NOTA_PELIGRO = "No va a un contenedor común: llévala a un punto de acopio autorizado o consulta a tu municipalidad."
 _NOTA_ROPA = "Si está en buen estado, mejor reúso o donación."
-_NOTA_NORMA_PE = "Resumen de Inacal publicado por la agencia Andina (2019) sobre la NTP 900.058:2019, 2.ª ed.; de aplicación voluntaria. [VERIFICAR con el texto oficial de INACAL antes de citarla.]"
+_NOTA_NORMA_PE = "Resumen de Inacal publicado por la agencia Andina (2019) sobre la NTP 900.058:2019, 2.ª ed.; de aplicación voluntaria. Falta contrastarlo con el texto oficial de INACAL antes de citarlo como norma."
 
 CONTENEDORES = {
     "proyecto": {
         "nombre": "Esquema del proyecto (pedagógico, no es un estándar)",
-        "fuente": "Convención propia de EcoCiudad IA para ilustrar la separación en la fuente; no es una norma oficial.",
+        "fuente": "Convención propia de EcoResiduos IA para ilustrar la separación en la fuente; no es una norma oficial.",
         "clases": {
             "paper": _c("azul", "Papel y cartón", "proyecto"), "cardboard": _c("azul", "Papel y cartón", "proyecto"),
             "glass": _c("verde", "Vidrio", "proyecto"), "plastic": _c("amarillo", "Plástico y metal", "proyecto"),

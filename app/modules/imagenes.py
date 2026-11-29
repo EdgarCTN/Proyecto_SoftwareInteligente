@@ -11,6 +11,7 @@ import streamlit as st
 from PIL import Image, ImageOps
 
 import config
+from app.utils.graficos import aplicar_estilo
 from app.utils.modelos import cargar_keras, leer_meta, ruta_modelo
 
 ARCHIVO_MODELO = "clasificador_imagenes.keras"
@@ -19,7 +20,7 @@ ARCHIVO_META = "imagenes_meta.json"
 MAX_MB = 10
 
 
-# ---------- Funciones puras (sin interfaz; las usan también el script de comprobación y las pruebas) ----------
+# Funciones puras (sin interfaz; las usan también el script de comprobación y las pruebas)
 def nombre_clase(clase):
     return config.NOMBRES_CLASES.get(clase, clase)
 
@@ -112,53 +113,57 @@ def _probabilidades(datos, tam):
     return predecir(cargar_keras(ARCHIVO_MODELO), abrir_imagen(datos), tam)
 
 
-# ---------- Interfaz ----------
+# Interfaz
 def _clasificar(meta, clases):
     esquemas = config.CONTENEDORES
     ids = list(esquemas)
     pre = ids.index(config.ESQUEMA_PREDETERMINADO) if config.ESQUEMA_PREDETERMINADO in ids else 0
-    esquema_id = st.selectbox("Esquema de colores de contenedores", ids, index=pre, format_func=lambda i: esquemas[i]["nombre"])
-    st.caption(esquemas[esquema_id]["fuente"])
-    st.info("Sube la foto de **un solo residuo**, con buena luz y sin personas, rostros ni datos personales visibles. "
-            "La imagen se procesa en esta sesión y no se guarda.")
-    archivo = st.file_uploader("Sube una foto (jpg o png)", type=["jpg", "jpeg", "png"])
+    entrada, resultado = st.columns([1, 2])
+    with entrada, st.container(border=True):
+        esquema_id = st.radio("Esquema de colores de contenedores", ids, index=pre, format_func=lambda i: esquemas[i]["nombre"])
+        st.caption(esquemas[esquema_id]["fuente"])
+        st.info("Sube la foto de **un solo residuo**, con buena luz y sin personas, rostros ni datos personales visibles. "
+                "La imagen se procesa en esta sesión y no se guarda.")
+        archivo = st.file_uploader("Sube una foto (jpg o png)", type=["jpg", "jpeg", "png"])
     if archivo is None:
-        st.caption("Aún no hay foto.")
+        with resultado:
+            st.info("Sube una foto para ver la clasificación.")
         return
-    if archivo.size > MAX_MB * 1024 * 1024:
-        st.error(f"La imagen pesa más de {MAX_MB} MB. Sube una más liviana.")
-        return
-    datos = archivo.getvalue()
-    try:
-        img = abrir_imagen(datos)
-    except Exception as e:  # noqa: BLE001
-        st.error(f"No se pudo leer la imagen ({e}). Prueba con otro archivo jpg o png.")
-        return
-    try:
-        with st.spinner("Clasificando…"):
-            probs = _probabilidades(datos, tam_entrada(meta))
-    except ImportError:
-        st.error("Falta TensorFlow para clasificar imágenes. Ejecuta: pip install tensorflow (ver README si falla con tu versión de Python).")
-        return
+    with resultado:
+        if archivo.size > MAX_MB * 1024 * 1024:
+            st.error(f"La imagen pesa más de {MAX_MB} MB. Sube una más liviana.")
+            return
+        datos = archivo.getvalue()
+        try:
+            img = abrir_imagen(datos)
+        except Exception as e:  # noqa: BLE001
+            st.error(f"No se pudo leer la imagen ({e}). Prueba con otro archivo jpg o png.")
+            return
+        try:
+            with st.spinner("Clasificando. La primera vez se carga el modelo y puede tardar varios segundos…"):
+                probs = _probabilidades(datos, tam_entrada(meta))
+        except ImportError:
+            st.error("Falta TensorFlow para clasificar imágenes. Instálalo con: pip install -r requirements.txt")
+            return
     top = top_k(probs, clases, 3)
     clase, p = top[0]
     baja = p < config.UMBRAL_CONFIANZA
-    izq, der = st.columns(2)
-    with izq:
-        st.image(img, caption="Foto subida")
-    with der:
-        if baja:
-            st.warning(f"Confianza baja: la mejor estimación es «{nombre_clase(clase)}» con {p:.0%}. No sugiero contenedor. "
-                       "Prueba otra foto: un solo objeto, de frente, con buena luz y fondo simple.")
-        else:
-            st.subheader(nombre_clase(clase))
-            st.metric("Confianza del modelo", f"{p:.1%}")
+    with resultado:
+        foto, veredicto = st.columns(2)
+        foto.image(img, caption="Foto subida")
+        with veredicto:
+            if baja:
+                st.warning(f"Confianza baja: la mejor estimación es «{nombre_clase(clase)}» con {p:.0%}. No se sugiere contenedor. "
+                           "Prueba otra foto: un solo objeto, de frente, con buena luz y fondo simple.")
+            else:
+                st.subheader(nombre_clase(clase))
+                st.metric("Confianza del modelo", f"{p:.1%}")
         for c, pr in top:
             st.progress(float(pr), text=f"{nombre_clase(c)}: {pr:.1%}")
         pel = clase_peligrosa(top)
         if pel:
             cp, principal = pel
-            st.error(f"⚠️ {'Residuo' if principal else 'Posible residuo'} peligroso ({nombre_clase(cp)}). No lo tires a la basura común ni lo "
+            st.error(f"{'Residuo' if principal else 'Posible residuo'} peligroso ({nombre_clase(cp)}). No lo tires a la basura común ni lo "
                      "perfores o aplastes. Entrégalo en un punto de acopio autorizado.")
         if not baja:
             info = contenedor_de(clase, esquema_id)
@@ -197,9 +202,9 @@ def _matriz(meta, clases):
     norm = m / np.maximum(m.sum(axis=1, keepdims=True), 1)
     etiquetas = [nombre_clase(c) for c in nombres]
     fig = go.Figure(go.Heatmap(z=norm, x=etiquetas, y=etiquetas, text=m, texttemplate="%{text}", colorscale="Blues", zmin=0, zmax=1,
-                               colorbar=dict(title="Fracción de la fila")))
-    fig.update_layout(xaxis_title="Predicho", yaxis_title="Real", yaxis_autorange="reversed", margin=dict(t=30, b=20))
-    st.plotly_chart(fig)
+                               colorbar={"title": "Fracción de la fila"}))
+    fig.update_layout(xaxis_title="Predicho", yaxis_title="Real", yaxis_autorange="reversed")
+    st.plotly_chart(aplicar_estilo(fig))
     st.caption("Cada fila es la clase real; el color muestra qué fracción de esa fila se predijo en cada columna y el número es la cantidad.")
 
 
@@ -207,10 +212,10 @@ def _modelo(meta, clases):
     m, ext, lim = meta.get("metricas", {}), meta.get("prueba_externa", {}), meta.get("limpieza", {})
     st.caption(f"Modelo: {meta.get('modelo', 's/n')} · Fecha: {meta.get('fecha', 's/f')} · Datos: {meta.get('dataset', 's/d')}")
     c = st.columns(4)
-    c[0].metric("Exactitud · test DS3 (10 clases)", f"{m.get('accuracy', float('nan')):.1%}")
-    c[1].metric("Macro-F1 · test DS3", f"{m.get('macro_f1', float('nan')):.3f}")
-    c[2].metric("Exactitud · DS4 (6 clases)", f"{m.get('accuracy_ds4', float('nan')):.1%}")
-    c[3].metric("Macro-F1 · DS4", f"{m.get('macro_f1_ds4', float('nan')):.3f}")
+    c[0].metric("Exactitud DS3", f"{m.get('accuracy', float('nan')):.1%}", help="Test de DS3, 10 clases.")
+    c[1].metric("Macro-F1 DS3", f"{m.get('macro_f1', float('nan')):.3f}", help="Test de DS3, 10 clases.")
+    c[2].metric("Exactitud DS4", f"{m.get('accuracy_ds4', float('nan')):.1%}", help="Prueba externa con DS4, 6 clases.")
+    c[3].metric("Macro-F1 DS4", f"{m.get('macro_f1_ds4', float('nan')):.3f}", help="Prueba externa con DS4, 6 clases.")
     if "brecha_accuracy" in m:
         st.write(f"Con las mismas 6 clases, el test de DS3 da {m['accuracy_test_6clases']:.1%} de exactitud y DS4 {m['accuracy_ds4']:.1%}: una brecha de "
                  f"{m['brecha_accuracy']:.1%} (macro-F1: {m['brecha_macro_f1']:.3f}). Es la pérdida al pasar a fotos de otro origen.")
@@ -240,7 +245,7 @@ def _modelo(meta, clases):
 
 
 def render():
-    st.header("🖼️ Clasificación de imágenes de residuos")
+    st.header("Clasificación de imágenes de residuos")
     st.write("Sube la foto de un residuo y el modelo estima de qué tipo es y a qué contenedor iría. Es una ayuda orientativa, no una decisión final.")
     try:
         meta = leer_meta(ARCHIVO_META)
@@ -259,7 +264,7 @@ def render():
             _clasificar(meta, clases)
         with pestanas[1]:
             _modelo(meta, clases)
-        with st.expander("Aviso de uso responsable y fuentes"):
+        with st.expander("Aviso de uso responsable y fuentes", icon=":material/info:"):
             st.write(config.AVISO_USO)
             st.write("Entrenado con DS3 (Kaggle, *Garbage Classification V2*, `sumn2u/garbage-classification-v2`) y probado también con DS4 (TrashNet, "
                      "repositorio `garythung/trashnet`; copia en Kaggle `feyzazkefe/trashnet`). Las imágenes no se redistribuyen: consulta la licencia de "

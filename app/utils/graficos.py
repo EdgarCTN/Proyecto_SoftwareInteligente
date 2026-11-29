@@ -1,13 +1,6 @@
 """Gráficos reutilizables (plotly) y visualización de métricas desde *_meta.json."""
-import pandas as pd
-import plotly.graph_objects as go
 import plotly.express as px
-
-
-def tabla_metricas(meta):
-    """DataFrame Métrica/Valor a partir de meta['metricas'] (None se muestra como 'pendiente')."""
-    filas = [(k, "pendiente" if v is None else v) for k, v in meta.get("metricas", {}).items()]
-    return pd.DataFrame(filas, columns=["Métrica", "Valor"])
+import plotly.graph_objects as go
 
 
 def mostrar_metricas(meta):
@@ -25,17 +18,18 @@ def mostrar_metricas(meta):
         st.caption(f"Limitaciones: {meta['notas']}")
 
 
+# Tonos medios, legibles sobre fondo claro y oscuro. Las series también se distinguen por trazo o forma, no solo por color.
+PALETA = ["#1f8a70", "#2f6fb3", "#c98a1b", "#8a63b8", "#c2455a", "#66727f"]
+
+
+def aplicar_estilo(fig):
+    """Aspecto común de los gráficos: márgenes y paleta."""
+    fig.update_layout(margin={"t": 50, "b": 20}, colorway=PALETA)
+    return fig
+
+
 def grafico_barras(df, x, y, titulo="", color=None):
-    fig = px.bar(df, x=x, y=y, color=color, title=titulo)
-    fig.update_layout(margin=dict(t=50, b=20))
-    return fig
-
-
-def grafico_dispersion_2d(df, x, y, color=None, hover=None, titulo=""):
-    """Dispersión 2D (p. ej. países proyectados en 2 componentes, coloreados por clúster)."""
-    fig = px.scatter(df, x=x, y=y, color=color, hover_name=hover, title=titulo)
-    fig.update_layout(margin=dict(t=50, b=20))
-    return fig
+    return aplicar_estilo(px.bar(df, x=x, y=y, color=color, title=titulo, color_discrete_sequence=PALETA))
 
 
 def grafico_pronostico(historico, pronostico, inferior=None, superior=None, titulo="", unidad=""):
@@ -48,5 +42,5 @@ def grafico_pronostico(historico, pronostico, inferior=None, superior=None, titu
         fig.add_trace(go.Scatter(x=list(superior.index) + list(inferior.index[::-1]),
                                  y=list(superior.values) + list(inferior.values[::-1]),
                                  fill="toself", line=dict(width=0), name="Intervalo", opacity=0.25))
-    fig.update_layout(title=titulo, yaxis_title=unidad, margin=dict(t=50, b=20))
-    return fig
+    fig.update_layout(title=titulo, yaxis_title=unidad)
+    return aplicar_estilo(fig)

@@ -69,7 +69,7 @@ def contar_palabras_residuos(texto):
 
 
 def datos_no_respaldados(resumen, original):
-    """Cifras y palabras con mayúscula del resumen que NO aparecen en el original (sin distinguir tildes ni mayúsculas).
+    """Cifras y palabras con mayúscula del resumen que no aparecen en el original (sin distinguir tildes ni mayúsculas).
     Es una pista de posibles datos inventados por un modelo abstractivo, no una verificación: puede marcar de más
     (p. ej. «EE. UU.» frente a «Estados Unidos») y no detecta errores en palabras comunes."""
     base = set(re.findall(r"[^\W_]+", sin_tildes(str(original))))
@@ -84,7 +84,7 @@ def datos_no_respaldados(resumen, original):
     return marcadas
 
 
-# ---------- Extractivos ----------
+# Extractivos
 def lead_n(texto, n=3):
     """Lead-n: las primeras n oraciones (baseline fuerte en noticias)."""
     return " ".join(dividir_oraciones(texto)[:n])
@@ -130,7 +130,7 @@ def textrank(texto, n=3):
     return " ".join(oraciones[i] for i in elegidas)
 
 
-# ---------- Textos largos ----------
+# Textos largos
 def dividir_en_bloques(texto, palabras=450):
     """Agrupa oraciones consecutivas en bloques de unas `palabras` palabras (una oración enorme se parte por palabras)."""
     bloques, actual, n_act = [], [], 0
@@ -166,7 +166,7 @@ def resumen_jerarquico(texto, resumir, palabras=450, max_niveles=3):
     return resumir(actual), niveles
 
 
-# ---------- ROUGE propio (F1) ----------
+# ROUGE propio (F1)
 def tokenizar(texto):
     """Tokenizador para ROUGE en español: minúsculas y secuencias de letras/dígitos Unicode (conserva tildes y ñ)."""
     return re.findall(r"[^\W_]+", str(texto).lower())

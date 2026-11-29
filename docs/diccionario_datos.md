@@ -1,7 +1,7 @@
 # Diccionario de datos — EcoCiudad IA
 
 Fecha de acceso a las fuentes: **2026-11-21** (día de ejecución). Lo marcado **[VERIFICAR]** no está confirmado con la fuente.
-Los números de este documento salen de las ejecuciones reales registradas en `estado/REGISTRO_RESULTADOS.md` (sección 0c).
+Los números de este documento salen de las ejecuciones reales de los scripts de `src/`; sus informes están en `data/processed/` (`log_preparacion.txt`, `verificacion_ds1_ds2.txt`).
 
 ## 1. `data/processed/paises_residuos.csv` (DS1, 217 filas × 52 columnas)
 **Fuente:** Banco Mundial, *What a Waste* (datos por país), https://datacatalog.worldbank.org/search/dataset/0039597. Licencia indicada en la ficha: CC-BY-4.0 (verificación V8 pendiente).
@@ -24,7 +24,7 @@ Los números de este documento salen de las ejecuciones reales registradas en `e
 
 **Nombre vacío:** `TWN` (grupo de ingreso HIC, región EAS) no trae nombre de país en DS1 (observado en `clustering_paises.csv`); las pestañas de la app lo muestran con su código `iso3c`.
 **Calidad:** completos al 100 %: `iso3c`, `pais`, `region_id`, `income_id`, `gdp`, `poblacion`; 99 %: `gpc_kg_hab_dia`, `residuos_total_ton_anio`; composición 79–81 %; reciclaje 58 %; cobertura total de población 42 %; cobertura por área geográfica 100 % vacía. Los valores más altos de `gpc_kg_hab_dia` son territorios pequeños de ingreso alto (p. ej. Virgin Islands (U.S.) 3.794, Bermuda 3.467).
-**Transformaciones:** renombrado de columnas (mapa en `estado/ESTRUCTURA_PROYECTO.md`), conversión numérica, derivación de `gpc_kg_hab_dia`. No se eliminó ninguna fila.
+**Transformaciones:** renombrado de columnas (mapa `MAPA_DS1` en `src/preparar_datos.py`), conversión numérica, derivación de `gpc_kg_hab_dia`. No se eliminó ninguna fila.
 
 ## 2. `data/processed/dsny_distritos_mensual.csv` (DS2, formato largo, 77 685 filas)
 **Fuente:** NYC Department of Sanitation, *DSNY Monthly Tonnage Data*, NYC Open Data, https://data.cityofnewyork.us/d/ebb7-mvp5. Licencia **[VERIFICAR]** (la ficha no la indicó en nuestras notas).
@@ -62,7 +62,7 @@ Los números de este documento salen de las ejecuciones reales registradas en `e
 | `particion` | texto | `test` |
 | `texto` | texto | Artículo completo |
 | `resumen_ref` | texto | Resumen de referencia humano (muy corto) |
-| `es_residuos` | 0/1 | 1 si el texto contiene alguna palabra clave de residuos (lista en `src/preparar_textos.py`); **no implica que el artículo trate de residuos**: es una heurística que detecta menciones. Precisión preliminar con criterio de tema principal: 6 % (3 de 50; revisión por IA con extractos, ver `estado/REGISTRO_RESULTADOS.md` 0e) |
+| `es_residuos` | 0/1 | 1 si el texto contiene alguna palabra clave de residuos (lista en `src/preparar_textos.py`); **no implica que el artículo trate de residuos**: es una heurística que detecta menciones. Precisión preliminar con criterio de tema principal: 6 % (3 de 50; revisión por IA con extractos de la muestra) |
 
 Muestra de 500 artículos por fuente (semilla 42): hasta 250 de residuos y el resto de otros temas, para que las dos fuentes sean comparables y se pueda reportar ROUGE por subconjunto. Solo la partición *test* oficial (se excluyen conjuntos de desafío como `challenge_test_covid`). **Cifras reales (2026-11-21):** XL-Sum test 4 763 artículos (192 con palabras de residuos, 4.0 %); MLSUM test 13 366 (699, 5.2 %). Muestras: 500 por fuente, con 192 y 250 artículos de residuos respectivamente. Textos de unas 765 y 798 palabras de media; resúmenes de referencia de 27.4 y 22.0. Precisión del filtro: 6 % preliminar (3 de 50; intervalo 95 %: 2.1 %–16.2 %); falta validación humana.
 

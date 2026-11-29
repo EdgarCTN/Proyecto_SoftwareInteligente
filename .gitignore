@@ -1,30 +1,48 @@
-# Entorno y caché
+# Entorno virtual
 venv/
 .venv/
-__pycache__/
-*.pyc
-.ipynb_checkpoints/
-.pytest_cache/
-.env
-.DS_Store
+env/
 
-# Datos: no se versionan (peso y licencias); se conserva solo la carpeta
+# Caché y archivos generados
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Datos que no se versionan (peso y licencias); se conserva la carpeta
 data/raw/*
 data/imagenes/*
+!data/raw/.gitkeep
+!data/imagenes/.gitkeep
 data/processed/textos_residuos.csv
 data/processed/revision_filtro.csv
 data/processed/m5_ejemplos*.csv
 data/processed/m5_demo_ds7.json
-!data/raw/.gitkeep
-!data/imagenes/.gitkeep
 
-# Habilidades de agentes de Streamlit (enlaces simbólicos del entorno local; no se versionan)
-.agents/
+# Mediciones locales (se regeneran con src/medir_arranque.py)
+data/processed/m8_arranque.json
+data/processed/m8_perfil.json
 
-# Nota: models/ NO se ignora: la app necesita los modelos entrenados.
-# Si algún archivo supera 100 MB (límite de GitHub), usar Git LFS o Releases.
-
-# Credenciales: nunca se versionan
+# Credenciales
+.env
+.env.*
 kaggle.json
 **/kaggle.json
-.env
+
+# Herramientas de agentes y material de trabajo local
+.agents/
+.proyecto_ia/
+_trabajo_ia/
+estado/
+contexto/
+PROMPT_*.md
+LEEME_PRIMERO.md
+INDICE_PARA_IA.md

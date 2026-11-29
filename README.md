@@ -1,44 +1,53 @@
-# ♻️ EcoCiudad IA
+# EcoResiduos IA
 
-Aplicación de **gestión inteligente de residuos urbanos** con 5 módulos de IA (predicción, series temporales, clasificación de imágenes, clustering y resumen de texto). Trabajo Final de *Software Inteligente* (UNMSM, 2026-2).
+Aplicación web académica (Streamlit) con cinco módulos de inteligencia artificial aplicados a la gestión de residuos urbanos. Sus resultados son orientativos y no sustituyen la evaluación de un especialista.
 
-> **Estado:** en desarrollo por fases. Instalación: `docs/manual_instalacion.md`; uso: `docs/manual_usuario.md`. Consulta `estado/ESTADO_PROYECTO.md`.
+| Módulo | Qué hace |
+|---|---|
+| Predicción | Estima la generación de residuos per cápita de un país a partir de variables socioeconómicas |
+| Series temporales | Pronostica el tonelaje mensual de residuos de Nueva York |
+| Imágenes | Clasifica una foto de residuo y sugiere el contenedor |
+| Clustering | Agrupa países por perfil de residuos |
+| Resumen | Resume textos de forma extractiva y, opcionalmente, abstractiva |
 
 ## Requisitos
-- Python 3.13.6 (versión con la que se probó el proyecto en Windows; 3.11 era la sugerida en el diseño y no se probó). Verifica con `python --version`.
-- Sin GPU: el entrenamiento pesado (imágenes) se hace en Google Colab; la app solo carga modelos ya entrenados.
+- Python 3.13.6 (versión probada, en Windows). Otras versiones no se verificaron.
+- Git y conexión a internet para instalar las dependencias (TensorFlow es pesado).
+- No se necesita GPU: la aplicación solo usa modelos ya entrenados, incluidos en `models/`.
 
-## Instalación (primera vez)
+## Instalación y ejecución
 ```bash
-# 1. Crear y activar el entorno virtual
+git clone https://github.com/EdgarCTN/Proyecto_SoftwareInteligente.git
+cd Proyecto_SoftwareInteligente
 python -m venv venv
-# Windows (PowerShell):   venv\Scripts\Activate.ps1
-# Windows (cmd):          venv\Scripts\activate.bat
-# Linux / macOS:          source venv/bin/activate
-
-# 2. Instalar dependencias
-python -m pip install --upgrade pip
+source venv/Scripts/activate      # Git Bash en Windows. En Linux o macOS: source venv/bin/activate
 pip install -r requirements.txt
-
-# 3. Fijar las versiones realmente instaladas en requirements.txt
-python src/fijar_versiones.py
-```
-
-## Ejecutar la aplicación
-Desde la raíz del proyecto (la carpeta que contiene `config.py`):
-```bash
 streamlit run app/main.py
 ```
-Se abre en `http://localhost:8501`.
+La aplicación se abre en `http://localhost:8501`. Ejecuta siempre desde la raíz del proyecto.
+
+Opcionales:
+- Resumen abstractivo (descarga unos 2.33 GB la primera vez): `pip install -r requirements-abstractivo.txt`.
+- Pruebas, notebooks y scripts de datos: `pip install -r requirements-dev.txt` y luego `python -m pytest -q`.
 
 ## Estructura
 - `app/`: interfaz (`main.py`), módulos (`modules/`) y utilidades (`utils/`).
-- `src/`: scripts de datos y utilidades de entorno.
-- `notebooks/`: entrenamiento y comparación de modelos por módulo.
-- `models/`: modelos entrenados y sus `*_meta.json` (única fuente de las métricas).
-- `data/`: `raw/` (descargas, no versionadas), `processed/` (CSV limpios), `imagenes/`.
-- `docs/`: manuales e informe técnico (Markdown).
-- `estado/`, `contexto/`: memoria y material de apoyo del proyecto.
+- `models/`: modelos entrenados y sus `*_meta.json`, única fuente de las métricas que muestra la aplicación.
+- `data/processed/`: datos limpios y resultados de los experimentos. Los datos crudos y las imágenes no se incluyen.
+- `notebooks/` y `src/`: entrenamiento, evaluación y preparación de datos.
+- `tests/`: pruebas automáticas.
+- `docs/`: manuales de instalación y de usuario, y diccionario de datos.
 
-## Datos y ética
-Se usan datasets públicos con sus licencias y citas (ver `contexto/C3_datasets_del_proyecto.md`; se verifican en la Fase 2). Los datos crudos y los de licencia no comercial no se incluyen en el repositorio. Las salidas son orientativas y pueden contener sesgos y errores. No subas imágenes con personas ni datos personales.
+## Datos
+Se usan datasets públicos: What a Waste (Banco Mundial), DSNY Monthly Tonnage (NYC Open Data), Garbage Classification V2 y TrashNet (imágenes), y XL-Sum y MLSUM en español (textos). Cada fuente tiene su propia licencia; el detalle está en `docs/diccionario_datos.md`.
+
+## Autoría
+Curso: Software Inteligente, Universidad Nacional Mayor de San Marcos, 2026-2.
+Docente: Calderon Vilca, Hugo David.
+
+Grupo 3:
+- Barboza Rincón, Edgardo Juan Julián
+- Calderon Zuñiga, Rodrigo Joaquin
+- Chambi Flores, Monica
+- Sandoval Falcon, David Brian
+- Tejeda Navarro, Edgar Carlos

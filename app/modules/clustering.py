@@ -195,44 +195,31 @@ def _pais(meta, art, paises, nombres):
     return seleccion
 
 
-@st.cache_data(show_spinner=False)
-def _figura_mapa(df, orden, var_exp):
-    """Mapa PCA de los países por grupo. Solo depende de los datos, así que no se reconstruye en cada interacción."""
+def _mapa(meta, art, paises, nombres, seleccion):
+    var_exp = art["pca"].explained_variance_ratio_
+    df = paises.assign(grupo=paises["cluster"].map(lambda k: nombres[int(k)]["nombre"]))
+    orden = [nombres[int(k)]["nombre"] for k in art["ids_cluster"]]
     fig = px.scatter(df, x="pc1", y="pc2", color="grupo", symbol="grupo", hover_name="pais", hover_data=["income_id", "region_id"],
                      category_orders={"grupo": orden}, title="Países en 2 dimensiones (PCA) por grupo",
                      color_discrete_sequence=PALETA)
-    fig.update_xaxes(title=f"PC1 ({var_exp[0] * 100:.0f} % de la varianza)")
-    fig.update_yaxes(title=f"PC2 ({var_exp[1] * 100:.0f} %)")
-    # Los nombres de grupo son largos: la leyenda va debajo para no recortarse ni quitar ancho al gráfico
-    fig.update_layout(legend={"orientation": "h", "yanchor": "top", "y": -0.3, "title": {"text": ""}}, margin={"b": 130})
-    return aplicar_estilo(fig)
-
-
-@st.cache_data(show_spinner=False)
-def _figura_perfiles(z):
-    """Mapa de calor del perfil de cada grupo frente a la mediana global."""
-    fig = px.imshow(z, text_auto=".1f", aspect="auto", color_continuous_scale="RdBu_r", zmin=-2, zmax=2,
-                    title="Perfil de cada grupo (mediana frente a la global, en desv. estándar)")
-    return aplicar_estilo(fig)
-
-
-def _mapa(meta, art, paises, nombres, seleccion):
-    df = paises.assign(grupo=paises["cluster"].map(lambda k: nombres[int(k)]["nombre"]))[
-        ["pc1", "pc2", "grupo", "pais", "income_id", "region_id"]]
-    orden = [nombres[int(k)]["nombre"] for k in art["ids_cluster"]]
-    fig = _figura_mapa(df, orden, art["pca"].explained_variance_ratio_)
     if seleccion is not None:
         fig.add_trace(go.Scatter(x=[seleccion["pc1"]], y=[seleccion["pc2"]], mode="markers+text", text=[seleccion["pais"]],
                                  textposition="top center", marker={"size": 15, "symbol": "star", "color": "#f2c230", "line": {"width": 1.5, "color": "#222222"}},
                                  name="Seleccionado"))
-    st.plotly_chart(fig)
+    fig.update_xaxes(title=f"PC1 ({var_exp[0] * 100:.0f} % de la varianza)")
+    fig.update_yaxes(title=f"PC2 ({var_exp[1] * 100:.0f} %)")
+    # Los nombres de grupo son largos: la leyenda va debajo para no recortarse ni quitar ancho al gráfico
+    fig.update_layout(legend={"orientation": "h", "yanchor": "top", "y": -0.3, "title": {"text": ""}}, margin={"b": 130})
+    st.plotly_chart(aplicar_estilo(fig))
     st.caption("El mapa resume 7 dimensiones en 2: dos países cercanos aquí pueden diferir en dimensiones que no se ven. "
                "Los grupos se solapan, lo que refleja una estructura débil.")
 
     z = z_perfiles(paises, art["variables"])
     z.index = [nombres[int(k)]["nombre"] for k in z.index]
     z.columns = [etiqueta(v) for v in z.columns]
-    st.plotly_chart(_figura_perfiles(z))
+    figh = px.imshow(z, text_auto=".1f", aspect="auto", color_continuous_scale="RdBu_r", zmin=-2, zmax=2,
+                     title="Perfil de cada grupo (mediana frente a la global, en desv. estándar)")
+    st.plotly_chart(aplicar_estilo(figh))
 
     st.subheader("Los grupos")
     for k in art["ids_cluster"]:

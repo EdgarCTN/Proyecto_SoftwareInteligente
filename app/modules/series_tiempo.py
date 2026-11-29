@@ -128,14 +128,6 @@ def _pronostico(sid, archivo_modelo, meta_serie_json, firma):
         return leer_pronostico_csv(json.loads(meta_serie_json)), "csv", f"{type(e).__name__}: {e}"
 
 
-@st.cache_data(show_spinner=False)
-def _figura_pronostico(hist, p, titulo):
-    """Gráfico de histórico y pronóstico. Solo depende de estos datos, así que no se reconstruye en cada interacción."""
-    con_intervalo = p["inferior"].notna().all()
-    return grafico_pronostico(hist, p["pronostico"], p["inferior"] if con_intervalo else None,
-                              p["superior"] if con_intervalo else None, titulo=titulo, unidad="toneladas por mes")
-
-
 def _pronosticar_ui(meta):
     series = meta["series"]
     controles, grafico = st.columns([1, 3])
@@ -153,7 +145,9 @@ def _pronosticar_ui(meta):
     hist = serie_historica("serie_ciudad", ms["columna"], ms["inicio"])
     if ventana:
         hist = hist.iloc[-ventana:]
-    fig = _figura_pronostico(hist, p, f"{ms['nombre']}: histórico y pronóstico a {h} meses")
+    con_intervalo = p["inferior"].notna().all()
+    fig = grafico_pronostico(hist, p["pronostico"], p["inferior"] if con_intervalo else None, p["superior"] if con_intervalo else None,
+                             titulo=f"{ms['nombre']}: histórico y pronóstico a {h} meses", unidad="toneladas por mes")
     with grafico:
         st.plotly_chart(fig)
     g, mt = ms["ganador"], ms["metricas_test"]

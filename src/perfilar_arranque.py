@@ -9,7 +9,6 @@ Guarda data/processed/m8_perfil.json (no se versiona). Los tiempos dependen del 
 import argparse
 import json
 import platform
-import re
 import statistics
 import subprocess
 import sys

@@ -10,9 +10,12 @@ class ErrorAPI(Exception):
     """Mensaje que se puede mostrar al usuario."""
 
 
-def _pedir(ruta: str, datos: dict | None = None, binario: bool = False):
+def _pedir(ruta: str, datos: dict | None = None, binario: bool = False, archivos: dict | None = None):
     try:
-        respuesta = httpx.request("POST" if datos else "GET", f"{API_URL}{ruta}", json=datos, timeout=10)
+        metodo = "POST" if datos or archivos else "GET"
+        # La primera clasificación tarda porque carga TensorFlow
+        respuesta = httpx.request(metodo, f"{API_URL}{ruta}", json=datos, files=archivos,
+                                  timeout=90 if archivos else 10)
         respuesta.raise_for_status()
         return respuesta.content if binario else respuesta.json()
     except httpx.HTTPStatusError as error:
@@ -49,3 +52,11 @@ def detalle_pais(iso3c: str) -> dict:
 
 def figura_prediccion(nombre: str) -> bytes:
     return _pedir(f"/api/prediccion/figuras/{nombre}", binario=True)
+
+
+def modelo_imagenes() -> dict:
+    return _pedir("/api/imagenes/modelo")
+
+
+def clasificar(nombre: str, contenido: bytes) -> dict:
+    return _pedir("/api/imagenes/clasificar", archivos={"archivo": (nombre, contenido)})

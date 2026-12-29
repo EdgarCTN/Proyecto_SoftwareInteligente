@@ -2,12 +2,13 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from app.api import prediccion, sistema
+from app.api import imagenes, prediccion, sistema
 from app.services.prediccion import DatoInvalido, NoDisponible
 
-app = FastAPI(title="EcoResiduos IA", version="0.2.0")
+app = FastAPI(title="EcoResiduos IA", version="0.3.0")
 app.include_router(sistema.router)
 app.include_router(prediccion.router)
+app.include_router(imagenes.router)
 
 
 # Los errores de la lógica se traducen aquí a códigos HTTP

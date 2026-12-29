@@ -34,3 +34,12 @@ def importancia(valores: dict) -> None:
     orden = sorted(valores, key=valores.get)
     barras = go.Bar(x=[valores[v] for v in orden], y=orden, orientation="h", marker_color=VERDE)
     _mostrar(go.Figure(barras), "Importancia por permutación (aumento del RMSE)")
+
+
+def matriz(valores: list, etiquetas: list) -> None:
+    fracciones = [[v / max(sum(fila), 1) for v in fila] for fila in valores]
+    mapa = go.Heatmap(z=fracciones, x=etiquetas, y=etiquetas, text=valores, texttemplate="%{text}",
+                      colorscale="Greens", zmin=0, zmax=1)
+    figura = go.Figure(mapa)
+    figura.update_layout(xaxis_title="Predicho", yaxis_autorange="reversed", height=520)
+    _mostrar(figura, "Matriz de confusión (color: fracción de cada fila)", "Real")

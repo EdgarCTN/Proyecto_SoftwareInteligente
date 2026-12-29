@@ -9,3 +9,7 @@ numpy==2.3.2
 pandas==3.0.6
 scikit-learn==1.9.1
 joblib==1.5.1
+tensorflow==2.21.0
+keras==3.13.2
+pillow==12.3.0
+python-multipart==0.0.37

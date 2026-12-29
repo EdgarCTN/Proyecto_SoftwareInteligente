@@ -28,4 +28,4 @@ def mostrar() -> None:
             with columna:
                 tarjeta_modulo(modulo)
     st.caption("Los resultados son orientativos y no sustituyen la evaluación de un especialista. "
-               "Las pantallas de cada módulo se irán añadiendo en las siguientes versiones.")
+               "Los demás módulos se irán añadiendo en las siguientes versiones.")

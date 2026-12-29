@@ -1,0 +1,36 @@
+"""Gráficos de Plotly con los colores del tema."""
+import plotly.graph_objects as go
+import streamlit as st
+
+from styles.tema import VERDE
+
+
+def _mostrar(figura: go.Figure, titulo: str, eje_y: str = "") -> None:
+    figura.update_layout(title=titulo, yaxis_title=eje_y, margin={"t": 50, "b": 20}, showlegend=False)
+    st.plotly_chart(figura)
+
+
+def comparacion(nombres: list, valores: list, errores: list, titulo: str) -> None:
+    barras = go.Bar(x=nombres, y=valores, marker_color=VERDE, error_y={"type": "data", "array": errores})
+    _mostrar(go.Figure(barras), titulo, "kg/hab/día")
+
+
+def curva_pib(curva: list[dict], error: float, gdp: float, estimacion: float) -> None:
+    x = [p["gdp"] for p in curva]
+    arriba = [p["estimacion"] + error for p in curva]
+    abajo = [max(p["estimacion"] - error, 0) for p in curva]
+    figura = go.Figure([
+        go.Scatter(x=x + x[::-1], y=arriba + abajo[::-1], fill="toself", line={"width": 0},
+                   fillcolor="rgba(31,111,92,0.18)", name="Error típico"),
+        go.Scatter(x=x, y=[p["estimacion"] for p in curva], line={"color": VERDE}, name="Estimación"),
+        go.Scatter(x=[gdp], y=[estimacion], mode="markers", marker={"size": 12, "color": "#c98a1b"},
+                   name="Tu valor"),
+    ])
+    figura.update_xaxes(type="log", title="PIB (escala logarítmica)")
+    _mostrar(figura, "Estimación según el PIB (población y región fijas)", "kg/hab/día")
+
+
+def importancia(valores: dict) -> None:
+    orden = sorted(valores, key=valores.get)
+    barras = go.Bar(x=[valores[v] for v in orden], y=orden, orientation="h", marker_color=VERDE)
+    _mostrar(go.Figure(barras), "Importancia por permutación (aumento del RMSE)")

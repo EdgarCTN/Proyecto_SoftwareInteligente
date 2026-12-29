@@ -33,6 +33,7 @@ services:
     volumes:
       - ./models:/srv/models:ro
       - ./data/processed:/srv/data/processed:ro
+      - ./docs/figuras:/srv/docs/figuras:ro
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -57,6 +58,9 @@ services:
     build: { context: ./backend, target: pruebas }
     environment:
       DATABASE_URL: *db-url
+    volumes:
+      - ./models:/srv/models:ro
+      - ./data/processed:/srv/data/processed:ro
     depends_on:
       migraciones: { condition: service_completed_successfully }
 

@@ -10,17 +10,42 @@ class ErrorAPI(Exception):
     """Mensaje que se puede mostrar al usuario."""
 
 
-def _pedir(ruta: str):
+def _pedir(ruta: str, datos: dict | None = None, binario: bool = False):
     try:
-        respuesta = httpx.get(f"{API_URL}{ruta}", timeout=5)
+        respuesta = httpx.request("POST" if datos else "GET", f"{API_URL}{ruta}", json=datos, timeout=10)
         respuesta.raise_for_status()
-        return respuesta.json()
+        return respuesta.content if binario else respuesta.json()
     except httpx.HTTPStatusError as error:
-        codigo = error.response.status_code
-        raise ErrorAPI(f"El servidor respondió con un error ({codigo}). Revisa sus registros.") from error
+        try:
+            detalle = error.response.json()["detail"]
+        except (ValueError, KeyError):
+            detalle = None
+        if not isinstance(detalle, str):
+            detalle = f"El servidor respondió con un error ({error.response.status_code})."
+        raise ErrorAPI(detalle) from error
     except (httpx.HTTPError, ValueError) as error:
         raise ErrorAPI("No hay conexión con el servidor. Comprueba que el backend esté en marcha.") from error
 
 
 def listar_modulos() -> list[dict]:
     return _pedir("/api/modulos")
+
+
+def modelo_prediccion() -> dict:
+    return _pedir("/api/prediccion/modelo")
+
+
+def estimar(datos: dict) -> dict:
+    return _pedir("/api/prediccion/estimar", datos)
+
+
+def listar_paises() -> list[dict]:
+    return _pedir("/api/prediccion/paises")
+
+
+def detalle_pais(iso3c: str) -> dict:
+    return _pedir(f"/api/prediccion/paises/{iso3c}")
+
+
+def figura_prediccion(nombre: str) -> bytes:
+    return _pedir(f"/api/prediccion/figuras/{nombre}", binario=True)

@@ -11,6 +11,7 @@ class Ajustes(BaseSettings):
     database_url: str = "postgresql+psycopg://eco:eco_local@db:5432/ecoresiduos"
     models_dir: Path = RAIZ / "models"
     data_dir: Path = RAIZ / "data" / "processed"
+    figuras_dir: Path = RAIZ / "docs" / "figuras"
 
 
 ajustes = Ajustes()

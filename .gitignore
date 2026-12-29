@@ -46,3 +46,12 @@ contexto/
 PROMPT_*.md
 LEEME_PRIMERO.md
 INDICE_PARA_IA.md
+
+# Material de trabajo que no se sube
+contexto.md
+estructura.txt
+empaquetar.sh
+*.zip
+
+# La plantilla de variables sí se sube
+!.env.example

@@ -1,0 +1,20 @@
+# Cómo ejecutar con Docker
+
+Solo se necesita Docker Desktop. Todos los comandos van desde la raíz del proyecto.
+
+```bash
+docker compose up -d --build                  # levanta todo
+docker compose run --rm --build pruebas-backend
+docker compose run --rm --build pruebas-frontend
+docker compose logs -f backend                # ver registros
+docker compose down                           # detener (conserva la base de datos)
+```
+
+Frontend: http://localhost:8501. Documentación de la API: http://localhost:8000/docs.
+
+`models/` y `data/processed/` se montan en el backend en modo lectura.
+El archivo `.env` es opcional, ver `.env.example`. La contraseña se fija la primera vez
+que se crea la base; para cambiarla después hay que borrar el volumen con
+`docker compose down -v`, lo que elimina sus datos.
+
+La carpeta `app/` es la versión anterior y se conserva mientras se migran sus módulos.

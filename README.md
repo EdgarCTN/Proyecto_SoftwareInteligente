@@ -67,7 +67,3 @@ Cada comando ejecuta Ruff y pytest. GitHub Actions repite las pruebas en cada pu
 ## Datos
 
 Datasets públicos: What a Waste (Banco Mundial), DSNY Monthly Tonnage (NYC Open Data), Garbage Classification V2 y TrashNet (imágenes), y XL-Sum y MLSUM en español (textos). Cada uno tiene su propia licencia; ver `docs/diccionario_datos.md`.
-
-## Autor
-
-Edgar Carlos Tejeda Navarro. Proyecto académico del curso Software Inteligente (UNMSM, 2026-2).

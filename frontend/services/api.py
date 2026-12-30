@@ -10,12 +10,13 @@ class ErrorAPI(Exception):
     """Mensaje que se puede mostrar al usuario."""
 
 
-def _pedir(ruta: str, datos: dict | None = None, binario: bool = False, archivos: dict | None = None):
+def _pedir(ruta: str, datos: dict | None = None, binario: bool = False, archivos: dict | None = None,
+           espera: int = 10):
     try:
         metodo = "POST" if datos or archivos else "GET"
         # La primera clasificación tarda porque carga TensorFlow
         respuesta = httpx.request(metodo, f"{API_URL}{ruta}", json=datos, files=archivos,
-                                  timeout=90 if archivos else 10)
+                                  timeout=90 if archivos else espera)
         respuesta.raise_for_status()
         return respuesta.content if binario else respuesta.json()
     except httpx.HTTPStatusError as error:
@@ -92,3 +93,13 @@ def asignar_perfil(valores: dict) -> dict:
 
 def figura_clustering(nombre: str) -> bytes:
     return _pedir(f"/api/clustering/figuras/{nombre}", binario=True)
+
+
+def modelo_resumen() -> dict:
+    return _pedir("/api/resumen/modelo")
+
+
+def resumir(texto: str, metodo: str, oraciones: int) -> dict:
+    # El abstractivo puede tardar minutos, sobre todo la primera vez
+    return _pedir("/api/resumen", {"texto": texto, "metodo": metodo, "oraciones": oraciones},
+                  espera=1800 if metodo == "abstractivo" else 30)

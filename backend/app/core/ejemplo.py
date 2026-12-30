@@ -1,0 +1,15 @@
+"""Texto de ejemplo, copiado sin cambios de la app anterior."""
+TEXTO_EJEMPLO = (
+    "La gestión de los residuos sólidos urbanos comienza en los hogares, los mercados y los comercios, donde se generan a diario grandes cantidades de basura. "
+    "Para que el sistema funcione, cada tipo de residuo debería separarse desde el origen: los restos de comida y de jardín por un lado, los materiales "
+    "aprovechables como papel, cartón, vidrio, metal y plástico por otro, y finalmente los residuos que no se pueden aprovechar. Cuando esta separación no "
+    "se hace, los materiales reciclables se ensucian y pierden valor, y los residuos orgánicos terminan mezclados con el resto.\n\n"
+    "Después de la separación vienen la recolección y el transporte. Los camiones recorren rutas que pueden diseñarse con poca información sobre cuánta basura "
+    "hay realmente en cada zona, lo que provoca viajes innecesarios, combustible gastado y contenedores desbordados en los puntos de mayor demanda. Con datos "
+    "históricos de generación se pueden planificar mejor las frecuencias de recojo y reducir esos costos.\n\n"
+    "Los residuos orgánicos pueden transformarse en compost, que sirve como abono para parques y huertos. Los materiales reciclables se entregan a recicladores "
+    "y a plantas de clasificación, donde la calidad de la separación inicial define cuánto se puede aprovechar. Lo que no se aprovecha termina en un relleno "
+    "sanitario, que debe estar bien diseñado para controlar los líquidos y los gases que produce la descomposición.\n\n"
+    "Muchas ciudades enfrentan además un problema de comunicación: los vecinos no siempre saben en qué contenedor va cada residuo. Las campañas claras, los "
+    "colores de contenedor consistentes y la información disponible en el celular ayudan a que la separación sea más fácil y más frecuente."
+)

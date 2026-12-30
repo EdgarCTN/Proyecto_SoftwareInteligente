@@ -18,3 +18,9 @@ que se crea la base; para cambiarla después hay que borrar el volumen con
 `docker compose down -v`, lo que elimina sus datos.
 
 La carpeta `app/` es la versión anterior y se conserva mientras se migran sus módulos.
+
+## Resumen abstractivo (opcional)
+
+Pon `ABSTRACTIVO=1` en el archivo `.env` y ejecuta `docker compose up -d --build`.
+Instala torch para CPU y transformers. El modelo (unos 2.3 GB) se descarga la primera vez
+que se usa y queda en el volumen `modelos_hf`. `docker compose down -v` también lo borra.

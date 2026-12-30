@@ -17,7 +17,7 @@ services:
       retries: 20
 
   migraciones:
-    build: { context: ./backend, target: base }
+    build: { context: ./backend, target: base, args: &args-backend { ABSTRACTIVO: "${ABSTRACTIVO:-0}" } }
     image: ecoresiduos-backend
     command: alembic upgrade head
     environment:
@@ -34,6 +34,7 @@ services:
       - ./models:/srv/models:ro
       - ./data/processed:/srv/data/processed:ro
       - ./docs/figuras:/srv/docs/figuras:ro
+      - modelos_hf:/root/.cache/huggingface
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -55,7 +56,7 @@ services:
 
   pruebas-backend:
     profiles: [pruebas]
-    build: { context: ./backend, target: pruebas }
+    build: { context: ./backend, target: pruebas, args: *args-backend }
     environment:
       DATABASE_URL: *db-url
     volumes:
@@ -70,3 +71,4 @@ services:
 
 volumes:
   datos_db:
+  modelos_hf:

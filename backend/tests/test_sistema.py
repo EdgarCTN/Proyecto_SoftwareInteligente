@@ -31,7 +31,7 @@ def test_salud_sin_base_de_datos():
 
 def test_migracion_aplicada():
     with motor.connect() as conexion:
-        assert conexion.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0001"
+        assert conexion.execute(text("SELECT version_num FROM alembic_version")).scalar() == "0002"
 
 
 def test_lista_de_modulos():

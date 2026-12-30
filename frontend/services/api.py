@@ -11,9 +11,9 @@ class ErrorAPI(Exception):
 
 
 def _pedir(ruta: str, datos: dict | None = None, binario: bool = False, archivos: dict | None = None,
-           espera: int = 10):
+           espera: int = 10, metodo: str | None = None):
     try:
-        metodo = "POST" if datos or archivos else "GET"
+        metodo = metodo or ("POST" if datos or archivos else "GET")
         # La primera clasificación tarda porque carga TensorFlow
         respuesta = httpx.request(metodo, f"{API_URL}{ruta}", json=datos, files=archivos,
                                   timeout=90 if archivos else espera)
@@ -103,3 +103,12 @@ def resumir(texto: str, metodo: str, oraciones: int) -> dict:
     # El abstractivo puede tardar minutos, sobre todo la primera vez
     return _pedir("/api/resumen", {"texto": texto, "metodo": metodo, "oraciones": oraciones},
                   espera=1800 if metodo == "abstractivo" else 30)
+
+
+def listar_historial(modulo: str | None, salto: int = 0) -> dict:
+    filtro = f"&modulo={modulo}" if modulo else ""
+    return _pedir(f"/api/historial?limite=20&salto={salto}{filtro}")
+
+
+def borrar_registro(id_: int) -> dict:
+    return _pedir(f"/api/historial/{id_}", metodo="DELETE")

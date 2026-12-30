@@ -120,6 +120,6 @@ def mostrar() -> None:
         _resumir(info)
     with evaluacion:
         _evaluacion(info["meta"])
-    st.caption(f"{info['aviso']} El texto no se guarda. TextRank: Mihalcea y Tarau (2004). Modelo "
-               "abstractivo: csebuetnlp/mT5_multilingual_XLSum (cc-by-nc-sa-4.0 según su ficha; uso no "
-               "comercial). Evaluación con XL-Sum y MLSUM.")
+    st.caption(f"{info['aviso']} El texto no se guarda, solo cifras para el historial. "
+               "TextRank: Mihalcea y Tarau (2004). Modelo abstractivo: csebuetnlp/mT5_multilingual_XLSum "
+               "(cc-by-nc-sa-4.0 según su ficha; uso no comercial). Evaluación con XL-Sum y MLSUM.")

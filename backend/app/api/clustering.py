@@ -4,8 +4,9 @@ from fastapi.responses import FileResponse
 
 from app.core.config import ajustes
 from app.core.contenedores import AVISO_USO
+from app.db.sesion import SesionBD
 from app.schemas.clustering import Perfil, PerfilNuevo
-from app.services import clustering
+from app.services import clustering, historial
 
 router = APIRouter(prefix="/api/clustering", tags=["clustering"])
 
@@ -24,16 +25,20 @@ def paises() -> list[dict]:
 
 
 @router.get("/paises/{iso3c}", response_model=Perfil)
-def pais(iso3c: str):
+def pais(iso3c: str, sesion: SesionBD):
     perfil = clustering.perfil_pais(iso3c)
     if perfil is None:
         raise HTTPException(404, "Ese país no está entre los agrupados.")
-    return perfil
+    r = Perfil.model_validate(perfil, from_attributes=True)
+    historial.guardar(sesion, "clustering", {"pais": iso3c}, {"cluster": r.cluster})
+    return r
 
 
 @router.post("/asignar", response_model=Perfil)
-def asignar(perfil: PerfilNuevo):
-    return clustering.asignar(perfil.model_dump())
+def asignar(perfil: PerfilNuevo, sesion: SesionBD):
+    r = Perfil.model_validate(clustering.asignar(perfil.model_dump()), from_attributes=True)
+    historial.guardar(sesion, "clustering", perfil.model_dump(), {"cluster": r.cluster})
+    return r
 
 
 @router.get("/figuras/{nombre}")

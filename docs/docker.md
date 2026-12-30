@@ -24,3 +24,8 @@ La carpeta `app/` es la versión anterior y se conserva mientras se migran sus m
 Pon `ABSTRACTIVO=1` en el archivo `.env` y ejecuta `docker compose up -d --build`.
 Instala torch para CPU y transformers. El modelo (unos 2.3 GB) se descarga la primera vez
 que se usa y queda en el volumen `modelos_hf`. `docker compose down -v` también lo borra.
+
+## Historial y base de pruebas
+
+Cada análisis se guarda en la tabla `analisis`. No se guardan las fotos ni los textos.
+Las pruebas del backend crean y usan la base `<POSTGRES_DB>_pruebas`.

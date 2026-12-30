@@ -6,8 +6,9 @@ from fastapi.responses import FileResponse
 
 from app.core.config import ajustes
 from app.core.contenedores import AVISO_USO
+from app.db.sesion import SesionBD
 from app.schemas.series import Pronostico
-from app.services import series
+from app.services import historial, series
 
 router = APIRouter(prefix="/api/series", tags=["series temporales"])
 
@@ -29,9 +30,13 @@ def figura(nombre: str):
 
 
 @router.get("/{sid}/pronostico", response_model=Pronostico)
-def pronostico(sid: str, meses: Annotated[int, Query(ge=1, le=12)] = 12,
+def pronostico(sid: str, sesion: SesionBD, meses: Annotated[int, Query(ge=1, le=12)] = 12,
                historico: Annotated[int, Query(ge=0)] = 60):
     resultado = series.consultar(sid, meses, historico)
     if resultado is None:
         raise HTTPException(404, "No existe esa serie.")
-    return resultado
+    r = Pronostico.model_validate(resultado, from_attributes=True)
+    final = r.puntos[-1]
+    historial.guardar(sesion, "series", {"serie": sid, "meses": meses},
+                      {"hasta": final.fecha, "pronostico": final.pronostico})
+    return r

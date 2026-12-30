@@ -3,8 +3,9 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
 from app.core.config import ajustes
+from app.db.sesion import SesionBD
 from app.schemas.prediccion import DetallePais, Entrada, Estimacion, Pais
-from app.services import prediccion
+from app.services import historial, prediccion
 
 router = APIRouter(prefix="/api/prediccion", tags=["predicción"])
 
@@ -18,8 +19,11 @@ def modelo() -> dict:
 
 
 @router.post("/estimar", response_model=Estimacion)
-def estimar(entrada: Entrada):
-    return prediccion.estimar(entrada)
+def estimar(entrada: Entrada, sesion: SesionBD):
+    r = Estimacion.model_validate(prediccion.estimar(entrada), from_attributes=True)
+    historial.guardar(sesion, "prediccion", entrada.model_dump(),
+                      {"estimacion": r.estimacion, "total_t_anio": r.total_t_anio})
+    return r
 
 
 @router.get("/paises", response_model=list[Pais])

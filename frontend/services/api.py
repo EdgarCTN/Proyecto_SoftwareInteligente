@@ -72,3 +72,23 @@ def pronostico(sid: str, meses: int, historico: int) -> dict:
 
 def figura_series(nombre: str) -> bytes:
     return _pedir(f"/api/series/figuras/{nombre}", binario=True)
+
+
+def modelo_clustering() -> dict:
+    return _pedir("/api/clustering/modelo")
+
+
+def paises_clustering() -> list[dict]:
+    return _pedir("/api/clustering/paises")
+
+
+def perfil_pais(iso3c: str) -> dict:
+    return _pedir(f"/api/clustering/paises/{iso3c}")
+
+
+def asignar_perfil(valores: dict) -> dict:
+    return _pedir("/api/clustering/asignar", valores)
+
+
+def figura_clustering(nombre: str) -> bytes:
+    return _pedir(f"/api/clustering/figuras/{nombre}", binario=True)

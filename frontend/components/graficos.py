@@ -56,3 +56,29 @@ def pronostico(historico: list[dict], puntos: list[dict], titulo: str) -> None:
         trazas.append(go.Scatter(x=fechas + fechas[::-1], y=arriba + abajo[::-1], fill="toself",
                                  line={"width": 0}, fillcolor="rgba(201,138,27,0.2)", name="Intervalo 95 %"))
     _mostrar(go.Figure(trazas), titulo, "toneladas por mes")
+
+
+def barras_grupo(categorias: list, series: dict, titulo: str) -> None:
+    figura = go.Figure([go.Bar(name=n, x=categorias, y=v) for n, v in series.items()])
+    figura.update_layout(title=titulo, barmode="group", legend={"orientation": "h", "y": -0.3})
+    st.plotly_chart(figura)
+
+
+def mapa_paises(puntos: dict, ejes: list[str], elegido: dict | None) -> None:
+    trazas = [go.Scatter(x=[p["pc1"] for p in ps], y=[p["pc2"] for p in ps], mode="markers", name=grupo,
+                         text=[p["pais"] for p in ps], marker={"size": 8, "symbol": i})
+              for i, (grupo, ps) in enumerate(puntos.items())]
+    if elegido:
+        trazas.append(go.Scatter(x=[elegido["pc1"]], y=[elegido["pc2"]], mode="markers+text",
+                                 text=[elegido["pais"]], textposition="top center", name="Seleccionado",
+                                 marker={"size": 16, "symbol": "star", "color": "#f2c230"}))
+    figura = go.Figure(trazas)
+    figura.update_layout(title="Países en 2 dimensiones (PCA)", xaxis_title=ejes[0], yaxis_title=ejes[1],
+                         height=620, legend={"orientation": "h", "y": -0.2})
+    st.plotly_chart(figura)
+
+
+def calor_perfiles(valores: list, variables: list, grupos: list) -> None:
+    mapa = go.Heatmap(z=valores, x=variables, y=grupos, colorscale="RdBu_r", zmin=-2, zmax=2,
+                      texttemplate="%{z:.1f}")
+    _mostrar(go.Figure(mapa), "Mediana de cada grupo frente a la global (desviaciones estándar)")

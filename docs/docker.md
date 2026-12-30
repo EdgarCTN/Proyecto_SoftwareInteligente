@@ -17,7 +17,7 @@ El archivo `.env` es opcional, ver `.env.example`. La contraseña se fija la pri
 que se crea la base; para cambiarla después hay que borrar el volumen con
 `docker compose down -v`, lo que elimina sus datos.
 
-La carpeta `app/` es la versión anterior y se conserva mientras se migran sus módulos.
+La carpeta `app/` es la versión anterior y se conserva como referencia.
 
 ## Resumen abstractivo (opcional)
 

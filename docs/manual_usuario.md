@@ -1,5 +1,7 @@
 # Manual de usuario — EcoResiduos IA
 
+> Este manual describe la primera versión (`app/`). Para la versión actual, ver [docker.md](docker.md) y el README.
+
 EcoResiduos IA es una aplicación **académica** de apoyo a la decisión sobre gestión de residuos urbanos, con cinco módulos de inteligencia artificial. Sus resultados son **orientativos**: pueden tener errores y sesgos y no sustituyen la evaluación de un especialista.
 
 > **Capturas:** las imágenes de este manual están en `docs/capturas/` (formato `.jpg`). Muestran la app tal como se ve en el navegador, con los valores de ejemplo indicados en cada sección.

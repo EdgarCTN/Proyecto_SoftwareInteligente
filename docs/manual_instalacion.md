@@ -1,6 +1,8 @@
 # Manual de instalación: EcoResiduos IA
 
-Estos pasos se probaron en el PC del equipo con Windows y Python 3.13.6 (Git Bash), incluida una instalación desde cero: clon del repositorio en una carpeta nueva, entorno virtual nuevo e instalación de `requirements.txt`. Con solo esas dependencias la aplicación abrió sin errores, y con `requirements-dev.txt` las pruebas pasaron. Otros sistemas operativos y otras versiones de Python no se probaron.
+> Este manual describe la primera versión (`app/`). Para la versión actual, ver [docker.md](docker.md) y el README.
+
+Estos pasos se probaron en un PC con Windows y Python 3.13.6 (Git Bash), incluida una instalación desde cero: clon del repositorio en una carpeta nueva, entorno virtual nuevo e instalación de `requirements.txt`. Con solo esas dependencias la aplicación abrió sin errores, y con `requirements-dev.txt` las pruebas pasaron. Otros sistemas operativos y otras versiones de Python no se probaron.
 
 ## 1. Requisitos
 

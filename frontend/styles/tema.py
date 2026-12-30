@@ -18,5 +18,12 @@ CSS = """
 .franja { display: flex; gap: 4px; height: 6px; margin-top: 1.1rem; }
 .franja span { flex: 1; border-radius: 3px; }
 .marca { width: 2.5rem; height: 6px; border-radius: 3px; }
+.portada h1 { font-size: 2.6rem; line-height: 1.15; padding: 0 0 0.6rem 0; }
+.portada p { font-size: 1.05rem; margin: 0 0 1.8rem 0; opacity: 0.85; }
+.portada ul { list-style: none; margin: 0; padding: 0; }
+.portada li { border-left: 6px solid; border-radius: 3px; padding: 0.1rem 0 0.1rem 0.9rem;
+              margin: 0 0 0.9rem 0; }
+.portada li strong { display: block; }
+.portada li span { opacity: 0.75; font-size: 0.95rem; }
 </style>
 """

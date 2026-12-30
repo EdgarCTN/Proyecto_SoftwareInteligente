@@ -2,6 +2,7 @@
 import os
 
 import httpx
+import streamlit as st
 
 API_URL = os.getenv("API_URL", "http://backend:8000")
 
@@ -15,11 +16,18 @@ def _pedir(ruta: str, datos: dict | None = None, binario: bool = False, archivos
     try:
         metodo = metodo or ("POST" if datos or archivos else "GET")
         # La primera clasificación tarda porque carga TensorFlow
-        respuesta = httpx.request(metodo, f"{API_URL}{ruta}", json=datos, files=archivos,
+        token = st.session_state.get("token")
+        cabeceras = {"Authorization": f"Bearer {token}"} if token else None
+        respuesta = httpx.request(metodo, f"{API_URL}{ruta}", json=datos, files=archivos, headers=cabeceras,
                                   timeout=90 if archivos else espera)
         respuesta.raise_for_status()
         return respuesta.content if binario else respuesta.json()
     except httpx.HTTPStatusError as error:
+        # Token vencido o no válido: volver a la pantalla de acceso
+        if error.response.status_code == 401 and st.session_state.get("token"):
+            st.session_state.clear()
+            st.session_state["aviso_sesion"] = "Tu sesión terminó. Vuelve a entrar."
+            st.rerun()
         try:
             detalle = error.response.json()["detail"]
         except (ValueError, KeyError):
@@ -112,3 +120,11 @@ def listar_historial(modulo: str | None, salto: int = 0) -> dict:
 
 def borrar_registro(id_: int) -> dict:
     return _pedir(f"/api/historial/{id_}", metodo="DELETE")
+
+
+def iniciar_sesion(nombre: str, clave: str) -> dict:
+    return _pedir("/api/auth/login", {"nombre": nombre, "clave": clave})
+
+
+def registrar(nombre: str, clave: str) -> dict:
+    return _pedir("/api/auth/registro", {"nombre": nombre, "clave": clave})

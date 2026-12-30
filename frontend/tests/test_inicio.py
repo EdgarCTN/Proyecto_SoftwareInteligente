@@ -11,7 +11,9 @@ MODULO = {"id": "resumen", "titulo": "Resumen", "descripcion": "Resume textos.",
 
 def abrir(monkeypatch, respuesta):
     monkeypatch.setattr(api, "listar_modulos", respuesta)
-    return AppTest.from_file(MAIN, default_timeout=30).run()
+    app = AppTest.from_file(MAIN, default_timeout=30)
+    app.session_state["token"] = "de-prueba"
+    return app.run()
 
 
 def test_muestra_los_modulos(monkeypatch):
@@ -27,7 +29,7 @@ def test_avisa_si_no_hay_servidor(monkeypatch):
     app = abrir(monkeypatch, fallar)
     assert not app.exception
     assert app.error[0].value == "No hay conexión con el servidor."
-    assert app.button[0].label == "Reintentar"
+    assert any(b.label == "Reintentar" for b in app.button)
 
 
 def test_sin_modulos(monkeypatch):

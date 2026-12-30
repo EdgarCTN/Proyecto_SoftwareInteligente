@@ -51,8 +51,7 @@ def _perfil(info: dict, r: dict) -> None:
     if grupo["descripcion"]:
         st.info(grupo["descripcion"])
     if r["distancias"]:
-        st.caption("Distancia a cada grupo (menor es más parecido): "
-                   + " · ".join(f"clúster {k}: {d:.2f}" for k, d in r["distancias"].items()))
+        graficos.distancias({nombres[str(k)]["nombre"]: d for k, d in r["distancias"].items()})
     etiquetas = [info["etiquetas"][v] for v in variables]
     st.table([{"Variable": info["etiquetas"][v], "Valor": f"{r['valores'][v]:.2f}",
                "Mediana del grupo": f"{perfil['mediana'][v]:.2f}",

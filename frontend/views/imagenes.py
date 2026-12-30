@@ -10,8 +10,9 @@ from services import api
 
 
 @st.cache_data(show_spinner=False, max_entries=10)
-def _clasificar(nombre: str, contenido: bytes) -> dict:
-    # Así cambiar de esquema no vuelve a clasificar la misma foto
+def _clasificar(usuario: str, nombre: str, contenido: bytes) -> dict:
+    # Así cambiar de esquema no vuelve a clasificar la misma foto.
+    # El usuario va en la clave para que la caché no se comparta entre cuentas
     return api.clasificar(nombre, contenido)
 
 
@@ -71,7 +72,7 @@ def _clasificador(info: dict) -> None:
             return
         try:
             with st.spinner("Clasificando. La primera vez puede tardar un poco..."):
-                r = _clasificar(archivo.name, archivo.getvalue())
+                r = _clasificar(st.session_state.get("usuario", ""), archivo.name, archivo.getvalue())
         except api.ErrorAPI as error:
             aviso_error(str(error))
             return

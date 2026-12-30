@@ -26,4 +26,5 @@ def test_muestra_la_tabla(monkeypatch):
                 "resultado": {"cluster": 2}, "creado": "2026-12-30T15:00:00Z"}
     app = abrir(monkeypatch, [registro])
     assert not app.exception
-    assert app.dataframe[0].value["Entrada"][0] == "pais: PER"
+    assert app.table[0].value["Entrada"].iloc[0] == "País: PER"
+    assert app.caption[0].value == "1 registro"

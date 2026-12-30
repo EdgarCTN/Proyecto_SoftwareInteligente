@@ -82,3 +82,11 @@ def calor_perfiles(valores: list, variables: list, grupos: list) -> None:
     mapa = go.Heatmap(z=valores, x=variables, y=grupos, colorscale="RdBu_r", zmin=-2, zmax=2,
                       texttemplate="%{z:.1f}")
     _mostrar(go.Figure(mapa), "Mediana de cada grupo frente a la global (desviaciones estándar)")
+
+
+def distancias(valores: dict[str, float]) -> None:
+    barras = go.Bar(x=list(valores.values()), y=list(valores), orientation="h", marker_color=VERDE,
+                    texttemplate="%{x:.2f}")
+    figura = go.Figure(barras)
+    figura.update_layout(height=90 + 45 * len(valores), yaxis_autorange="reversed")
+    _mostrar(figura, "Distancia a cada grupo (menor es más parecido)")

@@ -29,3 +29,13 @@ que se usa y queda en el volumen `modelos_hf`. `docker compose down -v` también
 
 Cada análisis se guarda en la tabla `analisis`. No se guardan las fotos ni los textos.
 Las pruebas del backend crean y usan la base `<POSTGRES_DB>_pruebas`.
+
+## Cuentas
+
+La primera vez hay que crear una cuenta en la pantalla de acceso. El token dura 8 horas y
+al recargar la página se vuelve a pedir. Ver `JWT_SECRETO` en `.env.example`.
+
+## GitHub Actions
+
+`.github/workflows/ci.yml` corre las pruebas y comprueba que la aplicación arranque en cada
+push a `main`. Necesita que `models/` y `data/processed/` estén en el repositorio.

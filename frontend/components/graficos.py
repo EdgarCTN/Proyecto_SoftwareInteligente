@@ -43,3 +43,16 @@ def matriz(valores: list, etiquetas: list) -> None:
     figura = go.Figure(mapa)
     figura.update_layout(xaxis_title="Predicho", yaxis_autorange="reversed", height=520)
     _mostrar(figura, "Matriz de confusión (color: fracción de cada fila)", "Real")
+
+
+def pronostico(historico: list[dict], puntos: list[dict], titulo: str) -> None:
+    fechas = [p["fecha"] for p in puntos]
+    trazas = [go.Scatter(x=[h["fecha"] for h in historico], y=[h["valor"] for h in historico],
+                         line={"color": VERDE}, name="Histórico"),
+              go.Scatter(x=fechas, y=[p["pronostico"] for p in puntos],
+                         line={"color": "#c98a1b", "dash": "dash"}, name="Pronóstico")]
+    if puntos[0]["inferior"] is not None:
+        arriba, abajo = [p["superior"] for p in puntos], [p["inferior"] for p in puntos]
+        trazas.append(go.Scatter(x=fechas + fechas[::-1], y=arriba + abajo[::-1], fill="toself",
+                                 line={"width": 0}, fillcolor="rgba(201,138,27,0.2)", name="Intervalo 95 %"))
+    _mostrar(go.Figure(trazas), titulo, "toneladas por mes")

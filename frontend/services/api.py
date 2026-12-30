@@ -60,3 +60,15 @@ def modelo_imagenes() -> dict:
 
 def clasificar(nombre: str, contenido: bytes) -> dict:
     return _pedir("/api/imagenes/clasificar", archivos={"archivo": (nombre, contenido)})
+
+
+def modelo_series() -> dict:
+    return _pedir("/api/series/modelo")
+
+
+def pronostico(sid: str, meses: int, historico: int) -> dict:
+    return _pedir(f"/api/series/{sid}/pronostico?meses={meses}&historico={historico}")
+
+
+def figura_series(nombre: str) -> bytes:
+    return _pedir(f"/api/series/figuras/{nombre}", binario=True)

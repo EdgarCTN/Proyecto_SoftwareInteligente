@@ -1,0 +1,2 @@
+# Lo necesitan serie_S1 y serie_S2 para cargarse. Va en una capa aparte para no reinstalar TensorFlow.
+pyarrow==26.0.1
